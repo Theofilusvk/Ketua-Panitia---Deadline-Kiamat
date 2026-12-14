@@ -301,7 +301,7 @@
     if (G.vehicle) KP.Vehicles.forceExit();
     KP.UI.openDialog({
       who: 'konsumsi',
-      speaker: { name: 'Tim Medis Kampus', role: 'Darah Habis (Anti-1-Shot Recovery)' },
+      speaker: { name: 'Tim Medis Kampus', role: 'Tumbang Kelelahan · Pos Medis' },
       text: 'Kamu tumbang kelelahan karena serangan bertubi-tubi! Tim P3K sudah siap dengan tandu dan minyak kayu putih. Pilih tindakan:',
       choices: [
         {

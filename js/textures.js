@@ -194,15 +194,33 @@
     }
 
     const lx = 80, rx = 176, ey = 112;
-    if (o.blush) {
-      oval(52, 160, 23, 12, 'rgba(255,90,110,.38)');
-      oval(204, 160, 23, 12, 'rgba(255,90,110,.38)');
+    const isMature = !!o.mature;
+    const isTired = !!o.tired;
+    const browCol = o.grayHair ? '#6f737d' : (o.brow || ink);
+
+    if (o.blush && !isMature) {
+      oval(52, 160, 20, 10, 'rgba(235,95,105,.28)');
+      oval(204, 160, 20, 10, 'rgba(235,95,105,.28)');
     }
+    if (isMature) {
+      // Subtle forehead & nasolabial lines for older characters
+      line([88, 44, 128, 40, 168, 44], 3, 'rgba(70,35,20,.28)');
+      line([92, 54, 128, 51, 164, 54], 2.5, 'rgba(70,35,20,.22)');
+      line([72, 152, 62, 174, 68, 194], 3, 'rgba(70,35,20,.25)');
+      line([184, 152, 194, 174, 188, 194], 3, 'rgba(70,35,20,.25)');
+    }
+    if (isTired) {
+      // Under-eye dark circles for sleep-deprived committee
+      for (const x of [lx, rx]) {
+        line([x - 20, ey + 28, x, ey + 34, x + 20, ey + 27], 5, 'rgba(65,42,75,.32)');
+      }
+    }
+
     if (expr === 'blink' || expr === 'smug') {
       for (const x of [lx, rx]) {
         if (expr === 'blink') line([x - 20, ey, x, ey + 12, x + 20, ey], 7);
         else {
-          oval(x, ey + 4, 20, 14, '#fff');
+          oval(x, ey + 4, 20, 13, '#fff');
           oval(x + 5, ey + 7, 9, 9, ink);
           oval(x + 8, ey + 4, 3, 3, '#fff');
           line([x - 24, ey - 4, x + 24, ey - 4], 7);
@@ -219,33 +237,40 @@
       }
     } else {
       const big = expr === 'panic' || expr === 'shock';
+      const ew = big ? 27 : (isMature ? 19 : 22);
+      const eh = big ? 31 : (isMature ? 20 : 25);
       for (const x of [lx, rx]) {
-        oval(x, ey, big ? 28 : 23, big ? 32 : 27, '#fff');
-        g.strokeStyle = ink; g.lineWidth = 4; g.beginPath(); g.ellipse(x, ey, big ? 28 : 23, big ? 32 : 27, 0, 0, Math.PI * 2); g.stroke();
-        const pr = big ? (expr === 'panic' ? 7 : 10) : 14;
-        oval(x, ey + 3, pr, pr + 1, ink);
-        oval(x + pr * 0.35, ey - pr * 0.25, pr * 0.36, pr * 0.36, '#fff');
-        oval(x - pr * 0.25, ey + pr * 0.3, pr * 0.16, pr * 0.16, 'rgba(255,255,255,.7)');
+        oval(x, ey, ew, eh, '#fff');
+        g.strokeStyle = ink; g.lineWidth = 4; g.beginPath(); g.ellipse(x, ey, ew, eh, 0, 0, Math.PI * 2); g.stroke();
+        const pr = big ? (expr === 'panic' ? 7 : 10) : (isMature ? 11 : 13);
+        oval(x, ey + 2, pr, pr + 1, ink);
+        oval(x + pr * 0.35, ey - pr * 0.25, pr * 0.34, pr * 0.34, '#fff');
+        oval(x - pr * 0.25, ey + pr * 0.3, pr * 0.15, pr * 0.15, 'rgba(255,255,255,.7)');
       }
       if (o.lash) {
         for (const [x, d] of [[lx, -1], [rx, 1]]) {
-          line([x + d * 18, ey - 20, x + d * 34, ey - 34], 5);
-          line([x + d * 8, ey - 26, x + d * 16, ey - 42], 5);
+          line([x + d * 18, ey - 18, x + d * 32, ey - 31], 4.5);
+          line([x + d * 8, ey - 24, x + d * 15, ey - 38], 4.5);
         }
       }
     }
 
-    const by = expr === 'shock' ? 55 : 70;
+    const by = expr === 'shock' ? 55 : (isMature ? 75 : 70);
     const br = { happy: [8, 0], talk: [6, 0], neutral: [0, 0], blink: [0, 0], panic: [-4, -18], shock: [0, -2], angry: [0, 20], smug: [14, -6], dizzy: [-2, -8] }[expr] || [0, 0];
-    line([lx - 26, by + br[1] * -0.2, lx, by - br[0] - 6, lx + 24, by + br[1]], 9, o.brow || ink);
-    line([rx + 26, by + br[1] * -0.2, rx, by - br[0] - 6, rx - 24, by + br[1]], 9, o.brow || ink);
+    const browW = isMature ? 11 : 9;
+    line([lx - 26, by + br[1] * -0.2, lx, by - br[0] - 6, lx + 24, by + br[1]], browW, browCol);
+    line([rx + 26, by + br[1] * -0.2, rx, by - br[0] - 6, rx - 24, by + br[1]], browW, browCol);
 
-    line([128, 128, 138, 146, 126, 150], 4, 'rgba(90,40,20,.45)');
+    line([128, 126, 139, 147, 126, 152], 4.5, 'rgba(90,40,20,.5)');
 
     if (expr === 'happy' || expr === 'blink') {
-      g.fillStyle = '#6b1620'; g.beginPath(); g.moveTo(88, 176); g.quadraticCurveTo(128, 236, 168, 176); g.closePath(); g.fill();
-      g.fillStyle = '#fff'; g.fillRect(100, 178, 56, 9);
-      oval(128, 200, 17, 7, '#e86a7a');
+      if (isMature) {
+        line([98, 188, 128, 202, 158, 188], 7);
+      } else {
+        g.fillStyle = '#6b1620'; g.beginPath(); g.moveTo(88, 176); g.quadraticCurveTo(128, 236, 168, 176); g.closePath(); g.fill();
+        g.fillStyle = '#fff'; g.fillRect(100, 178, 56, 9);
+        oval(128, 200, 17, 7, '#e86a7a');
+      }
     } else if (expr === 'talk') {
       oval(128, 192, 24, 19, '#6b1620'); oval(128, 201, 14, 7, '#e86a7a');
     } else if (expr === 'shock') {
@@ -264,15 +289,18 @@
       g.strokeStyle = ink; g.lineWidth = 6; g.beginPath();
       for (let x = 92; x <= 164; x += 4) g.lineTo(x, 190 + Math.sin(x / 8) * 8);
       g.stroke();
-    } else line([102, 188, 128, 202, 154, 188], 7);
+    } else line([102, 188, 128, 200, 154, 188], 7);
 
     if (o.glasses) {
-      g.strokeStyle = '#15151c'; g.lineWidth = 6;
-      for (const x of [lx, rx]) g.strokeRect(x - 36, ey - 32, 72, 62);
-      line([116, ey - 8, 140, ey - 8], 6, '#15151c');
+      g.strokeStyle = '#1b1d26'; g.lineWidth = 6;
+      for (const x of [lx, rx]) g.strokeRect(x - 36, ey - 30, 72, 58);
+      line([116, ey - 8, 140, ey - 8], 6, '#1b1d26');
+      line([28, ey - 12, 44, ey - 10], 5, '#1b1d26');
+      line([212, ey - 10, 228, ey - 12], 5, '#1b1d26');
     }
     if (o.mustache) {
-      g.fillStyle = '#2b2019'; g.beginPath(); g.moveTo(128, 158);
+      g.fillStyle = o.grayHair ? '#5c606b' : '#2b2019';
+      g.beginPath(); g.moveTo(128, 158);
       g.quadraticCurveTo(165, 150, 182, 178); g.quadraticCurveTo(150, 170, 128, 172);
       g.quadraticCurveTo(106, 170, 74, 178); g.quadraticCurveTo(91, 150, 128, 158); g.fill();
     }
@@ -346,15 +374,15 @@
     };
 
     const POSTERS = [
-      [['GRAND FEST', 78, '#ffd23f'], ['2026', 110], ['Guest Star: RAHASIA', 34, '#38e8ff']],
-      [['LOMBA KARAOKE', 58], ['ANTAR DOSEN', 66, '#ffd23f'], ['Hadiah: Nilai A*', 34]],
-      [['DILARANG', 70, '#ffd23f'], ['PANIK', 120], ['(kecuali panitia)', 36]],
-      [['OPEN RECRUITMENT', 48, '#38e8ff'], ['PANITIA', 90], ['Gaji: Pengalaman', 38, '#ffd23f']],
-      [['SEMINAR', 64], ['“Tidur 2 Jam', 54, '#ffd23f'], ['Tetap Produktif”', 54, '#ffd23f']],
-      [['AWAS', 90, '#ffd23f'], ['REVISI', 100], ['PROPOSAL KE-14', 40]]
+      [['CAMPUS GRAND FEST', 60, '#ffd23f'], ['AULA UBN · 08–17 WIB', 44], ['Wajib Isi Daftar Hadir', 32, '#a5f3fc']],
+      [['OPEN PO DANUS', 64, '#ffd23f'], ['RISOL MAYO & ES TEH', 44], ['Modal Nekat Panitia', 32]],
+      [['DILARANG KERAS', 62, '#ffd23f'], ['TEMPEL DOUBLE TAPE', 44], ['(Cat Baru Gedung)', 34]],
+      [['RAPAT EVALUASI', 56, '#a5f3fc'], ['MALAM INI 22.00', 54], ['Wajib Hadir + Bawa Nota', 30, '#ffd23f']],
+      [['INFO KEHILANGAN', 58], ['Gong Pembukaan Acara', 42, '#ffd23f'], ['Hubungi Sie Acara', 34]],
+      [['AWAS REVISI', 74, '#ffd23f'], ['RUNDOWN v27', 66], ['Dana Turun Menyusul', 32]]
     ];
     const posterTex = POSTERS.map((p, i) =>
-      textTexture(p, { w: 384, h: 512, bg: ['#2b2a6e', '#8f1d4f', '#0e6b5c', '#7a3b10', '#3b2a7a', '#8a1c1c'][i], bg2: '#12122a', deco: true })
+      textTexture(p, { w: 384, h: 512, bg: ['#1f2d5a', '#7c2d12', '#134e4a', '#312e81', '#581c87', '#7f1d1d'][i], bg2: '#141824', deco: true })
     );
 
     const markerTex = {

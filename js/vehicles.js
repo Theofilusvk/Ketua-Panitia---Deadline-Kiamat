@@ -62,45 +62,46 @@
       };
 
       if (cfg.kind === 'buggy') {
-        // Mobil Golf Panitia
-        const paint = M(0xffc914, { shininess: 40 });
-        const chassis = new THREE.Mesh(roundedBox(1.55, 0.45, 2.75, 0.14), paint);
-        chassis.position.set(0, 0.55, 0);
+        // Motor Bak Tiga Roda Panitia (Viar / Tossa Operasional)
+        const paint = M(0xd97706, { shininess: 40 });
+        const chassis = new THREE.Mesh(roundedBox(1.15, 0.28, 2.55, 0.08), M(0x1f2430));
+        chassis.position.set(0, 0.42, 0);
         chassis.castShadow = true;
-        const nose = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 0.85, 14), paint);
-        nose.rotation.x = Math.PI / 2;
-        nose.scale.set(1.15, 1, 0.6);
-        nose.position.set(0, 0.62, 1.2);
-        const seat = new THREE.Mesh(roundedBox(1.25, 0.22, 0.85, 0.08), M(0x28304a));
-        seat.position.set(0, 0.84, -0.15);
-        const backrest = new THREE.Mesh(roundedBox(1.25, 0.6, 0.2, 0.07), M(0x28304a));
-        backrest.position.set(0, 1.15, -0.52);
-        const canopy = new THREE.Mesh(roundedBox(1.5, 0.12, 2.2, 0.05), MAT.white);
-        canopy.position.set(0, 2.15, -0.1);
-        canopy.castShadow = true;
-        for (const [px, pz] of [[-0.64, 0.78], [0.64, 0.78], [-0.64, -0.95], [0.64, -0.95]]) {
-          const p = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.4, 8), MAT.dark);
-          p.position.set(px, 1.45, pz);
-          body.add(p);
-        }
-        const steer = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.03, 8, 16), MAT.dark);
-        steer.position.set(-0.32, 1.18, 0.58);
-        steer.rotation.x = 0.6;
+        const bedFloor = new THREE.Mesh(roundedBox(1.48, 0.14, 1.45, 0.04), paint);
+        bedFloor.position.set(0, 0.62, -0.58);
+        bedFloor.castShadow = true;
+        const bedL = new THREE.Mesh(roundedBox(0.1, 0.42, 1.45, 0.03), paint);
+        bedL.position.set(-0.69, 0.86, -0.58);
+        const bedR = bedL.clone();
+        bedR.position.x = 0.69;
+        const bedBack = new THREE.Mesh(roundedBox(1.48, 0.42, 0.1, 0.03), paint);
+        bedBack.position.set(0, 0.86, -1.26);
+        const cargo = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.45, 0.58), MAT.box);
+        cargo.position.set(0.24, 0.9, -0.78);
+        const seat = new THREE.Mesh(roundedBox(0.75, 0.18, 0.62, 0.06), M(0x28304a));
+        seat.position.set(-0.18, 0.78, 0.42);
+        const frontShield = new THREE.Mesh(roundedBox(0.7, 0.72, 0.25, 0.08), paint);
+        frontShield.position.set(0, 0.76, 1.08);
+        const windshield = new THREE.Mesh(roundedBox(0.76, 0.48, 0.06, 0.02), MAT.glass);
+        windshield.position.set(0, 1.32, 1.08);
+        windshield.rotation.x = -0.18;
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.88, 8), MAT.metal);
+        bar.rotation.z = Math.PI / 2;
+        bar.position.set(0, 1.18, 0.92);
         const badge = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.1, 0.35),
-          new THREE.MeshBasicMaterial({ map: textTexture([['PANITIA FEST', 64, '#ffd23f']], { w: 256, h: 90, bg: '#8a0f3c' }) })
+          new THREE.PlaneGeometry(1.15, 0.34),
+          new THREE.MeshBasicMaterial({ map: textTexture([['PANITIA FEST', 58, '#ffd23f']], { w: 256, h: 90, bg: '#8a0f3c' }) })
         );
-        badge.position.set(0, 0.58, 1.63);
-        body.add(chassis, nose, seat, backrest, canopy, steer, badge);
-        addLamp(-0.52, 0.68, 1.54);
-        addLamp(0.52, 0.68, 1.54);
-        addWheel(-0.78, 0.32, 0.92, 0.32, 0.24, true);
-        addWheel(0.78, 0.32, 0.92, 0.32, 0.24, true);
-        addWheel(-0.78, 0.32, -0.92, 0.32, 0.24, false);
-        addWheel(0.78, 0.32, -0.92, 0.32, 0.24, false);
+        badge.position.set(0, 0.86, -1.32);
+        badge.rotation.y = Math.PI;
+        body.add(chassis, bedFloor, bedL, bedR, bedBack, cargo, seat, frontShield, windshield, bar, badge);
+        addLamp(0, 0.92, 1.24);
+        addWheel(0, 0.32, 1.02, 0.32, 0.22, true);
+        addWheel(-0.76, 0.32, -0.78, 0.32, 0.24, false);
+        addWheel(0.76, 0.32, -0.78, 0.32, 0.24, false);
       } else if (cfg.kind === 'scooter') {
-        // Vespa Listrik Kampus
-        const paint = M(0x38e8ff, { shininess: 55 });
+        // Vespa Operasional Panitia
+        const paint = M(0x0d9488, { shininess: 55 });
         const rear = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 12), paint);
         rear.scale.set(0.85, 0.85, 1.55);
         rear.position.set(0, 0.55, -0.45);
@@ -117,12 +118,18 @@
         bar.position.set(0, 1.24, 0.52);
         const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.52, 8), paint);
         stem.position.set(0, 1.0, 0.54);
-        body.add(rear, deck, shield, saddle, bar, stem);
+        const plate = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.32, 0.14),
+          new THREE.MeshBasicMaterial({ map: textTexture([['PANITIA', 52, '#ffd23f']], { w: 192, h: 80, bg: '#18181f' }) })
+        );
+        plate.position.set(0, 0.52, -1.12);
+        plate.rotation.y = Math.PI;
+        body.add(rear, deck, shield, saddle, bar, stem, plate);
         addLamp(0, 1.18, 0.65);
         addWheel(0, 0.28, 0.65, 0.28, 0.16, true);
         addWheel(0, 0.28, -0.68, 0.28, 0.18, false);
       } else {
-        // Pickup Logistik (open-window cab so driver sits visibly inside)
+        // Mobil Pikap Sewaan (open-window cab so driver sits visibly inside)
         const paint = M(0xe4572e, { shininess: 35 });
         const bed = new THREE.Mesh(roundedBox(1.85, 0.72, 2.1, 0.1), paint);
         bed.position.set(0, 0.78, -0.75);
@@ -192,7 +199,7 @@
 
     createVehicle({
       id: 'buggy',
-      name: 'Mobil Golf Panitia',
+      name: 'Motor Bak Panitia (Tossa)',
       kind: 'buggy',
       home: [28, 16],
       yaw: 0,
@@ -200,12 +207,12 @@
       turnRate: 2.3,
       ramDmg: 38,
       radius: 1.15,
-      seatOffset: V3(-0.3, 0.3, -0.08)
+      seatOffset: V3(-0.18, 0.26, 0.42)
     });
 
     createVehicle({
       id: 'scooter',
-      name: 'Vespa Listrik Kampus',
+      name: 'Vespa Operasional Panitia',
       kind: 'scooter',
       home: [-9, 20],
       yaw: -Math.PI / 2,
@@ -218,7 +225,7 @@
 
     createVehicle({
       id: 'pickup',
-      name: 'Pickup Logistik',
+      name: 'Mobil Pikap Sewaan',
       kind: 'pickup',
       home: [40, 16],
       yaw: 0,

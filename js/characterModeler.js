@@ -253,7 +253,10 @@
         glasses: o.glasses ?? Math.random() < 0.22,
         lash: o.lash ?? (style === 'long' || style === 'bun' || style === 'hijab'),
         mustache: !!o.mustache,
-        blush: o.blush ?? Math.random() < 0.4
+        blush: o.blush ?? Math.random() < 0.25,
+        tired: !!o.tired,
+        mature: !!o.mature,
+        grayHair: !!o.grayHair
       };
 
       this.faceMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
@@ -379,7 +382,7 @@
       this.expr = '';
 
       this.emoteState = {
-        scaleX: 1, scaleY: 1, scaleZ: 1, hopY: 0, spinY: 0, armBoost: 0, headTilt: 0, leanX: 0
+        scaleX: 1, scaleY: 1, scaleZ: 1, hopY: 0, spinY: 0, armBoost: 0, armLBoost: 0, foreLBoost: 0, foreRBoost: 0, headTilt: 0, headNod: 0, leanX: 0
       };
 
       this.setExpr(o.expr || 'happy');
@@ -414,7 +417,7 @@
     resetEmoteState() {
       stopAnim(this.emoteState);
       Object.assign(this.emoteState, {
-        scaleX: 1, scaleY: 1, scaleZ: 1, hopY: 0, spinY: 0, armBoost: 0, headTilt: 0, leanX: 0
+        scaleX: 1, scaleY: 1, scaleZ: 1, hopY: 0, spinY: 0, armBoost: 0, armLBoost: 0, foreLBoost: 0, foreRBoost: 0, headTilt: 0, headNod: 0, leanX: 0
       });
     }
 
@@ -499,6 +502,64 @@
           duration: 720,
           easing: 'easeOutCubic'
         });
+      } else if (type === 'checkwatch') {
+        anim({
+          targets: st,
+          armLBoost: [0, -1.15, -1.15, 0],
+          foreLBoost: [0, -1.3, -1.3, 0],
+          headNod: [0, 0.32, 0.32, 0],
+          headTilt: [0, 0.18, 0],
+          duration: 900,
+          easing: 'easeInOutSine'
+        });
+      } else if (type === 'snap') {
+        anim({
+          targets: st,
+          armBoost: [0, -1.45, -1.45, 0],
+          armLBoost: [0, -1.45, -1.45, 0],
+          foreRBoost: [0, -1.1, -1.1, 0],
+          foreLBoost: [0, -1.1, -1.1, 0],
+          hopY: [0, 0.08, 0],
+          duration: 780,
+          easing: 'easeOutCubic'
+        });
+      } else if (type === 'hm') {
+        anim({
+          targets: st,
+          armBoost: [0, -1.25, -1.25, 0],
+          foreRBoost: [0, -1.35, -1.35, 0],
+          headNod: [0, 0.22, -0.08, 0.18, 0],
+          headTilt: [0, -0.14, 0],
+          duration: 950,
+          easing: 'easeInOutSine'
+        });
+      } else if (type === 'salute') {
+        anim({
+          targets: st,
+          armBoost: [0, -2.05, -2.05, 0],
+          foreRBoost: [0, -1.45, -1.45, 0],
+          scaleY: [1, 1.05, 1],
+          duration: 820,
+          easing: 'easeOutCubic'
+        });
+      } else if (type === 'neckrub') {
+        anim({
+          targets: st,
+          armBoost: [0, -2.2, -2.2, 0],
+          foreRBoost: [0, -1.55, -1.55, 0],
+          headTilt: [0, 0.28, -0.24, 0.2, 0],
+          duration: 1050,
+          easing: 'easeInOutSine'
+        });
+      } else if (type === 'sigh') {
+        anim({
+          targets: st,
+          headNod: [0, 0.28, 0.24, 0],
+          scaleY: [1, 0.96, 1.02, 1],
+          leanX: [0, 0.08, 0],
+          duration: 950,
+          easing: 'easeInOutSine'
+        });
       }
     }
 
@@ -562,21 +623,55 @@
           az = 0.35 + Math.sin(t * 28) * 0.05; bz = -0.35 - Math.sin(t * 28) * 0.05;
           hy = Math.sin(t * 3) * 0.25;
           break;
-        default:
-          ax = Math.sin(p * 0.8) * 0.07; bx = -ax;
-          fax = -0.22; fbx = -0.22;
-          hy = Math.sin(p * 0.28) * 0.22;
-          bob = Math.sin(p) * 0.015;
+        default: {
+          const istyle = this.o.idleStyle;
+          if (istyle === 'guard') {
+            ax = 0.26; bx = 0.26; fax = -0.35; fbx = -0.35;
+            hy = Math.sin(p * 0.22) * 0.35;
+            bob = Math.sin(p * 0.8) * 0.01;
+          } else if (istyle === 'rektor') {
+            ax = -0.45; bx = -0.45; fax = -1.15; fbx = -1.15;
+            az = 0.22; bz = -0.22;
+            hy = Math.sin(p * 0.2) * 0.16;
+            bob = Math.sin(p * 0.7) * 0.008;
+          } else if (istyle === 'dj') {
+            ax = -1.55; fax = -1.35; az = -0.22;
+            bx = Math.sin(t * 2.4) * 0.18 - 0.35; fbx = -0.5;
+            hy = Math.sin(t * 2.4) * 0.14;
+            bob = Math.abs(Math.sin(t * 2.4)) * 0.025;
+          } else if (istyle === 'camera') {
+            ax = -0.75; bx = -0.75; fax = -0.85; fbx = -0.85;
+            az = 0.18; bz = -0.18;
+            hy = Math.sin(p * 0.45) * 0.32;
+            bob = Math.sin(p) * 0.014;
+          } else if (istyle === 'watch') {
+            ax = -0.72; fax = -1.15;
+            bx = Math.sin(p) * 0.08; fbx = -0.25;
+            hy = Math.sin(t * 1.9) * 0.28;
+            bob = Math.abs(Math.sin(t * 3.1)) * 0.018;
+          } else if (istyle === 'inspect') {
+            ax = -0.35; fax = -0.95; az = 0.15;
+            bx = Math.sin(p * 0.7) * 0.1 - 0.15; fbx = -0.45;
+            hy = Math.sin(p * 0.3) * 0.25;
+            bob = Math.sin(p) * 0.014;
+          } else {
+            ax = Math.sin(p * 0.8) * 0.07; bx = -ax;
+            fax = -0.22; fbx = -0.22;
+            hy = Math.sin(p * 0.28) * 0.22;
+            bob = Math.sin(p) * 0.015;
+          }
+          break;
+        }
       }
 
       const k = Math.min(1, dt * 14);
       const em = this.emoteState;
-      aL.x = lerp(aL.x, ax, k);
+      aL.x = lerp(aL.x, ax + em.armLBoost, k);
       aR.x = lerp(aR.x, bx + em.armBoost, k);
       aL.z = lerp(aL.z, az, k);
       aR.z = lerp(aR.z, bz, k);
-      fL.x = lerp(fL.x, fax, k);
-      fR.x = lerp(fR.x, fbx, k);
+      fL.x = lerp(fL.x, fax + em.foreLBoost, k);
+      fR.x = lerp(fR.x, fbx + em.foreRBoost, k);
       lL.x = lerp(lL.x, lx, k);
       lR.x = lerp(lR.x, ly, k);
       sL.x = lerp(sL.x, slx, k);
@@ -588,6 +683,7 @@
         fR.x = -0.6;
       }
 
+      this.head.rotation.x = lerp(this.head.rotation.x, em.headNod, k);
       this.head.rotation.y = lerp(this.head.rotation.y, hy, k);
       this.head.rotation.z = lerp(this.head.rotation.z, hz + em.headTilt, k);
       this.body.position.y = bob + em.hopY + (this.mode === 'sit' || this.mode === 'sitpanic' ? -0.2 : 0);
@@ -611,16 +707,16 @@
 
   /* ---------- Interactive 3D Modeler Studio ---------- */
   const PRESETS = [
-    { id: 'ketua', label: 'Ketua Panitia', o: { style: 'short', hair: 0x1b1411, skin: 0xe8b184, shirt: 0xffb703, pants: 0x1d3557, lanyard: 0xff0054, prop: 'ketua', blush: true, expr: 'happy' } },
-    { id: 'konsumsi', label: 'Sinta (Konsumsi)', o: { style: 'hijab', hijab: 0xf28f3b, shirt: 0x2d3a66, lanyard: 0xff8800, prop: 'apron', expr: 'panic' } },
+    { id: 'ketua', label: 'Ketua Panitia', o: { style: 'short', hair: 0x1b1411, skin: 0xe8b184, shirt: 0xffb703, pants: 0x1d3557, lanyard: 0xff0054, prop: 'ketua', tired: true, blush: false, expr: 'happy' } },
+    { id: 'konsumsi', label: 'Sinta (Konsumsi)', o: { style: 'hijab', hijab: 0xf28f3b, shirt: 0x2d3a66, lanyard: 0xff8800, prop: 'apron', tired: true, expr: 'panic' } },
     { id: 'mc', label: 'Kevin (MC)', o: { style: 'short', shirt: 0xb5179e, pants: 0x111111, lanyard: 0x38e8ff, prop: 'mic', expr: 'panic' } },
-    { id: 'rektor', label: 'Prof. Bambang', o: { style: 'bald', skin: 0xd49a6a, shirt: 0x20232b, pants: 0x15161c, mustache: true, glasses: true, blush: false, prop: 'blazer', expr: 'neutral' } },
-    { id: 'acara', label: 'Dimas (Acara)', o: { style: 'short', shirt: 0xd62828, glasses: true, lanyard: 0xffd23f, prop: 'clipboard', expr: 'panic' } },
-    { id: 'perkap', label: 'Bagas (Perkap)', o: { style: 'cap', capColor: 0xf5c518, shirt: 0x386641, lanyard: 0xff3b3b, prop: 'wrench', expr: 'neutral' } },
-    { id: 'operator', label: 'Mbak Ayu (Sound)', o: { style: 'bun', shirt: 0x222222, headset: true, lanyard: 0x5df28a, expr: 'smug' } },
-    { id: 'satpam', label: 'Pak Darto (Satpam)', o: { style: 'cap', capColor: 0x111a33, shirt: 0x1d2a52, pants: 0x101828, mustache: true, glasses: false, expr: 'neutral' } },
-    { id: 'dokum', label: 'Fira (Dokum)', o: { style: 'long', shirt: 0x111111, lanyard: 0x38e8ff, prop: 'camera', expr: 'happy' } },
-    { id: 'random', label: '🎲 Acak Baru', o: null }
+    { id: 'rektor', label: 'Prof. Bambang', o: { style: 'bald', skin: 0xd49a6a, shirt: 0x20232b, pants: 0x15161c, mustache: true, glasses: true, mature: true, grayHair: true, blush: false, prop: 'blazer', idleStyle: 'rektor', expr: 'neutral' } },
+    { id: 'acara', label: 'Dimas (Acara)', o: { style: 'short', shirt: 0xd62828, glasses: true, tired: true, lanyard: 0xffd23f, prop: 'clipboard', idleStyle: 'watch', expr: 'panic' } },
+    { id: 'perkap', label: 'Bagas (Perkap)', o: { style: 'cap', capColor: 0xf5c518, shirt: 0x386641, lanyard: 0xff3b3b, prop: 'wrench', idleStyle: 'inspect', expr: 'neutral' } },
+    { id: 'operator', label: 'Mbak Ayu (Sound)', o: { style: 'bun', shirt: 0x222222, headset: true, tired: true, lanyard: 0x5df28a, idleStyle: 'dj', expr: 'smug' } },
+    { id: 'satpam', label: 'Pak Darto (Satpam)', o: { style: 'cap', capColor: 0x111a33, shirt: 0x1d2a52, pants: 0x101828, mustache: true, mature: true, grayHair: true, glasses: false, blush: false, idleStyle: 'guard', expr: 'neutral' } },
+    { id: 'dokum', label: 'Fira (Dokum)', o: { style: 'long', shirt: 0x111111, lanyard: 0x38e8ff, prop: 'camera', idleStyle: 'camera', expr: 'happy' } },
+    { id: 'random', label: 'Acak Karakter', o: null }
   ];
 
   const Studio = {

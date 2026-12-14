@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ketua Panitia: Deadline Kiamat — Enhanced Edition</title>
+  <title>Ketua Panitia: Deadline Kiamat</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div id="loading" class="screen">Memuat gedung kampus &amp; studio 3D…</div>
+  <div id="loading" class="screen">Menyiapkan Aula Kampus &amp; Ruang Rias Panitia…</div>
   <div id="vignette"></div>
   <div id="flash"></div>
   <div id="cross" class="hidden"></div>
@@ -19,7 +19,7 @@
       <p id="qDesc"></p>
       <ul id="qList"></ul>
       <div id="vip" class="bar hidden">
-        <label><span>⏳ Kesabaran Rektor</span><span id="vVip"></span></label>
+        <label><span>Kesabaran Prof. Bambang</span><span id="vVip"></span></label>
         <div><i id="fVip"></i></div>
       </div>
     </div>
@@ -31,35 +31,36 @@
     </div>
 
     <div id="hudActions">
-      <button id="btnCamMode" class="hud-pill active" title="Ganti mode kamera [C]">🔒 Lock View [C]</button>
-      <button id="btnPause" class="hud-pill" title="Menu Jeda & Pengaturan [P]">⏸ [P]</button>
-      <button id="btnMute" class="hud-pill" title="Suara [M]">🔊 [M]</button>
+      <button id="btnCamMode" class="hud-pill active" title="Ganti mode kamera [C]">Kamera: Lock [C]</button>
+      <button id="btnPause" class="hud-pill" title="Menu Jeda &amp; Pengaturan [P]">Jeda [P]</button>
+      <button id="btnMute" class="hud-pill" title="Suara [M]">Suara: Nyala [M]</button>
+      <button id="btnKeys" class="hud-pill" title="Buka / tutup panduan tombol [H]">Kontrol [H]</button>
     </div>
 
     <div id="stats" class="panel">
       <div id="statDeltas"></div>
-      <div class="bar"><label><span>❤️ Darah / HP</span><span id="vHp"></span></label><div><i id="fHp"></i></div></div>
-      <div class="bar"><label><span>🧠 Kewarasan / Sanity</span><span id="vSan"></span></label><div><i id="fSan"></i></div></div>
-      <div class="bar"><label><span>🔥 Kelancaran / Hype</span><span id="vHype"></span></label><div><i id="fHype"></i></div></div>
-      <div class="bar"><label><span>🎪 Kondisi Panggung</span><span id="vStage"></span></label><div><i id="fStage"></i></div></div>
-      <div class="bar"><label><span>⚡ Stamina Lari</span><span id="vStam"></span></label><div><i id="fStam"></i></div></div>
-      <div id="buffBadge" class="hidden">☕ Kafein Boost · Stamina Kebal (<span id="vBuff">0</span>d)</div>
+      <div class="bar"><label><span>Fisik / HP</span><span id="vHp"></span></label><div><i id="fHp"></i></div></div>
+      <div class="bar"><label><span>Kewarasan / Sanity</span><span id="vSan"></span></label><div><i id="fSan"></i></div></div>
+      <div class="bar"><label><span>Antusiasme / Hype</span><span id="vHype"></span></label><div><i id="fHype"></i></div></div>
+      <div class="bar"><label><span>Kondisi Panggung</span><span id="vStage"></span></label><div><i id="fStage"></i></div></div>
+      <div class="bar"><label><span>Stamina Lari</span><span id="vStam"></span></label><div><i id="fStam"></i></div></div>
+      <div id="buffBadge" class="hidden">Kafein Kopi Sachet · Stamina Kebal (<span id="vBuff">0</span>d)</div>
     </div>
 
-    <div id="keys" class="panel">
+    <div id="keys" class="panel hidden">
       <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gerak · <kbd>Shift</kbd> lari · <kbd>E</kbd> interaksi/kendaraan<br>
-      <kbd>Space</kbd> serang toa / klakson · <kbd>C</kbd> Lock View / Orbit · <kbd>V</kbd> FPS<br>
-      <kbd>Q</kbd><kbd>R</kbd> putar manual · <kbd>P</kbd> jeda · <kbd>M</kbd> suara
+      <kbd>Space</kbd>/<kbd>J</kbd> teriak toa / klakson · <kbd>C</kbd> Lock / Orbit · <kbd>V</kbd> FPS<br>
+      <kbd>Q</kbd><kbd>R</kbd> putar kamera · <kbd>P</kbd> jeda · <kbd>M</kbd> suara · <kbd>H</kbd> tutup panduan
     </div>
 
     <div id="vehicleHud" class="panel hidden">
       <b id="vehName"></b>
       <span id="vehSpeed">0 km/j</span>
-      <small>WASD gas/belok · Shift turbo · Space klakson · E turun</small>
+      <small>WASD gas/belok · Shift ngebut · Space klakson · E turun</small>
     </div>
 
     <div id="mapbox" class="panel">
-      <div id="floors"><span>L1</span><span>L2</span><span>L3</span><span>OUT</span></div>
+      <div id="floors"><span>L1</span><span>L2</span><span>L3</span><span>LUAR</span></div>
       <canvas id="minimap" width="400" height="312"></canvas>
     </div>
 
@@ -80,14 +81,14 @@
 
   <div id="pauseMenu" class="screen hidden">
     <div class="pause-card panel">
-      <div class="pause-tag">GAME DIJEDA</div>
-      <h2>Pengaturan &amp; Bantuan</h2>
+      <div class="pause-tag">ACARA DIJEDA</div>
+      <h2>Pengaturan &amp; Catatan Lapangan</h2>
       <div class="pause-section">
         <label class="pause-label">Mode Kamera</label>
         <div class="cam-modes">
-          <button class="cam-btn" data-cam="lock">🔒 Lock View (Auto-Follow)</button>
-          <button class="cam-btn" data-cam="orbit">🔄 Free Orbit (Pointer Lock)</button>
-          <button class="cam-btn" data-cam="fps">👁 First-Person (FPS)</button>
+          <button class="cam-btn" data-cam="lock">Lock View (Auto-Ikut)</button>
+          <button class="cam-btn" data-cam="orbit">Orbit Bebas (Mouse)</button>
+          <button class="cam-btn" data-cam="fps">Orang Pertama (FPS)</button>
         </div>
       </div>
       <div class="pause-section">
@@ -96,8 +97,8 @@
       </div>
       <div class="pause-section pause-controls">
         <span><kbd>WASD</kbd> Gerak / Stir</span>
-        <span><kbd>Shift</kbd> Lari / Turbo</span>
-        <span><kbd>Space</kbd> Serang Toa / Klakson</span>
+        <span><kbd>Shift</kbd> Lari / Ngebut</span>
+        <span><kbd>Space</kbd>/<kbd>J</kbd> Toa / Klakson</span>
         <span><kbd>E</kbd> Interaksi / Kendaraan</span>
         <span><kbd>C</kbd> Lock / Orbit</span>
         <span><kbd>V</kbd> FPS</span>
@@ -105,10 +106,11 @@
         <span><kbd>P</kbd> Jeda</span>
       </div>
       <div class="pause-btns">
-        <button id="btnResume" class="big small-btn">▶ Lanjutkan</button>
-        <button id="btnPauseMute" class="sec-btn">🔊 Suara: Nyala</button>
-        <button id="btnPauseStudio" class="sec-btn">🎨 Modeler Studio 3D</button>
-        <button id="btnPauseRestart" class="sec-btn danger">↻ Ulang Dari Awal</button>
+        <button id="btnResume" class="big small-btn">Lanjutkan Acara</button>
+        <button id="btnPauseMute" class="sec-btn">Suara: Nyala</button>
+        <button id="btnPauseHints" class="sec-btn">Hint Angka Dialog: Sembunyi</button>
+        <button id="btnPauseStudio" class="sec-btn">Ruang Rias Panitia</button>
+        <button id="btnPauseRestart" class="sec-btn danger">Ulang Dari Jam 08.00</button>
       </div>
     </div>
   </div>
@@ -117,20 +119,20 @@
     <div class="studio-drawer panel">
       <div class="studio-head">
         <div>
-          <div class="studio-tag">3D CHARACTER MODELER + ANIME.JS</div>
-          <h2>Studio Karakter Kampus</h2>
+          <div class="studio-tag">KATALOG KARAKTER &amp; EKSPRESI PANITIA</div>
+          <h2>Ruang Rias Panitia 3D</h2>
         </div>
-        <button id="btnCloseStudio" class="sec-btn">✕ Tutup</button>
+        <button id="btnCloseStudio" class="sec-btn">Tutup</button>
       </div>
-      <p class="studio-sub">Seret layar 3D untuk memutar karakter, gulir untuk zoom. Uji rig artikulasi &amp; animasi Anime.js secara langsung.</p>
+      <p class="studio-sub">Seret layar untuk memutar karakter, gulir untuk zoom. Cek ekspresi, atribut jabatan, dan gestur khas tiap anggota panitia.</p>
 
       <div class="studio-group">
-        <label>Gaya Model 3D</label>
+        <label>Gaya Tampilan 3D</label>
         <div id="studioStyles" class="chip-grid"></div>
       </div>
 
       <div class="studio-group">
-        <label>Preset Karakter</label>
+        <label>Daftar Panitia &amp; Tamu</label>
         <div id="studioPresets" class="chip-grid"></div>
       </div>
 
@@ -140,36 +142,36 @@
       </div>
 
       <div class="studio-group">
-        <label>Aksi &amp; Emote (Anime.js)</label>
+        <label>Gerak &amp; Gestur Khas</label>
         <div id="studioAnims" class="chip-grid"></div>
       </div>
 
       <div class="studio-group">
-        <label>Aksesoris &amp; Efek</label>
+        <label>Atribut &amp; Kondisi</label>
         <div id="studioToggles" class="chip-grid"></div>
       </div>
     </div>
-    <div class="studio-hint panel">🖱 Drag untuk putar · Scroll untuk zoom · Klik tombol emote untuk melihat animasi spring Anime.js</div>
+    <div class="studio-hint panel">Drag untuk putar · Scroll untuk zoom · Klik gestur untuk pratinjau gerak karakter</div>
   </div>
 
   <div id="start" class="screen hidden">
     <h1>KETUA PANITIA</h1>
     <h2>DEADLINE KIAMAT</h2>
-    <p>Campus Grand Fest dimulai pukul <b>08.00</b>. Kamu ketua panitianya. Pastikan acara selesai sampai <b>17.00</b>, walaupun vendor telat, MC gemetaran, meteor jatuh, banjir masuk lobby, dan gedungnya… agak berpenghuni.</p>
+    <p>Campus Grand Fest dimulai pukul <b>08.00 WIB</b>. Kamu mahasiswa semester 5 yang kebagian jadi ketua panitianya. Pastikan acara selesai sampai <b>17.00</b>, meski katering telat, MC gemetar, atap jebol kena meteor, lobby kebanjiran, dan gedungnya… agak berpenghuni.</p>
     <div class="controls">
       <span><kbd>WASD</kbd> bergerak / stir</span>
-      <span><kbd>Shift</kbd> lari / turbo</span>
-      <span><kbd>Space</kbd> serang toa</span>
-      <span><kbd>C</kbd> Lock View / Orbit</span>
+      <span><kbd>Shift</kbd> lari / ngebut</span>
+      <span><kbd>Space</kbd> teriak toa</span>
+      <span><kbd>C</kbd> Lock / Orbit</span>
       <span><kbd>E</kbd> interaksi / kendaraan</span>
       <span><kbd>V</kbd> TPS / FPS</span>
       <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> pilih dialog</span>
     </div>
     <div class="start-actions">
-      <button class="big" id="btnStart">▶ MULAI ACARA</button>
-      <button class="sec-big" id="btnOpenStudio">🎨 Modeler Studio 3D</button>
+      <button class="big" id="btnStart">MULAI ACARA</button>
+      <button class="sec-big" id="btnOpenStudio">Ruang Rias Panitia</button>
     </div>
-    <p class="start-foot">🎧 Pakai headphone. Mode <b>Lock View</b> aktif otomatis agar tidak perlu terus-terusan memutar kamera. Ada 4 ending.</p>
+    <p class="start-foot">Disarankan pakai headphone. Mode <b>Lock View</b> aktif otomatis supaya tidak repot memutar kamera. Ada 4 ending.</p>
   </div>
 
   <div id="ending" class="screen hidden">

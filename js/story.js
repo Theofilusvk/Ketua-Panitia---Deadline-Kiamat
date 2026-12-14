@@ -9,6 +9,7 @@
     paused: false,
     studio: false,
     sensitivity: 1.0,
+    showHints: false,
     coffeeBuff: 0,
     vehicle: null,
     invuln: 0
@@ -16,10 +17,10 @@
 
   const PHASES = [
     null,
-    { name: 'FASE 1 · PEMANASAN MENTAL', start: 480, cap: 625 },
-    { name: 'FASE 2 · METEOR & BANJIR BANDANG', start: 630, cap: 775 },
-    { name: 'FASE 3 · MATI LAMPU & TEROR', start: 780, cap: 925 },
-    { name: 'FASE 4 · THE SHOW MUST GO ON', start: 930, cap: 1015 }
+    { name: 'SESI 1 · PERSIAPAN & PEMBUKAAN', start: 480, cap: 625 },
+    { name: 'SESI 2 · KRISIS LAPANGAN', start: 630, cap: 775 },
+    { name: 'SESI 3 · LISTRIK PADAM', start: 780, cap: 925 },
+    { name: 'SESI 4 · ACARA PUNCAK', start: 930, cap: 1015 }
   ];
 
   const fmtHint = (s, h, p) => {
@@ -37,144 +38,144 @@
   const STORY = {
     konsumsi: {
       who: 'konsumsi', expr: 'panic',
-      text: 'KETUA!! Vendor katering bilang “OTW” dari jam lima pagi. Barusan aku cek lokasinya… dia masih di KASUR! 400 peserta lapar, dan satu dosen sudah menatap kardus kosong dengan penuh kebencian.',
+      text: 'KETUA!! Vendor katering bilang “OTW” dari jam lima subuh, barusan aku cek live-loc… masih di KASUR! 400 peserta udah antre di luar, dan ada satu dosen yang dari tadi melototin kardus kosong. Ini kalau telat, namaku masuk skripsi orang jadi studi kasus!',
       choices: [
-        C_('pro', 'Telepon vendornya, kirim ancaman kontrak, siapkan vendor cadangan.', -5, 7, 0, 'Vendor langsung loncat dari kasur. Nasi kotak datang 20 menit lagi. Suaramu tadi terdengar seperti debt collector.', 'Konsumsi: vendor ditekan secara profesional'),
-        C_('ngeles', 'Umumkan ke peserta: ini sesi “Intermittent Fasting Bersama”.', 3, 1, 0, 'Sebagian peserta percaya dan mulai membahas autofagi. Sinta menatapmu dengan kagum sekaligus takut.', 'Konsumsi: puasa massal berkedok wellness'),
-        C_('nekat', 'Masak 400 porsi mi instan pakai dispenser lobby. SEKARANG.', -10, 11, 0, 'Dispenser itu bekerja melampaui takdirnya. Peserta bersorak. Wangi bumbu ayam bawang memenuhi tiga lantai.', 'Konsumsi: 400 porsi mi dispenser')
+        C_('pro', 'Telepon vendornya sekarang, ingatkan denda kontrak, sambil siapkan cadangan.', -5, 7, 0, 'KETUA!! Dia langsung lompat dari kasur! Katanya 20 menit sampai, tapi perincian 400 porsi tetap aku pantau per menit ya!', 'Konsumsi: vendor ditekan sesuai kontrak'),
+        C_('nekat', 'Buka stok mi instan dan rebus pakai semua dispenser lobby. SEKARANG.', -10, 11, 0, 'KETUA!! Dispensernya bunyi kayak mesin fotokopi, tapi aromanya satu gedung kecium! Anak-anak di depan langsung heboh!', 'Konsumsi: 400 porsi mi dispenser darurat'),
+        C_('ngeles', 'Bilang ke MC ini sesi “Sarapan Sehat Intermittent Fasting” dulu.', 3, 1, 0, 'KETUA!! Kok ya ada yang percaya terus bahas pola makan?! Aku catat di berita acara sebagai penyesuaian jadwal ya!', 'Konsumsi: puasa pagi berkedok sesi sehat')
       ]
     },
     acara: {
       who: 'acara', expr: 'panic',
-      text: 'Rundown sudah versi 27 dan semuanya bohong! Pembukaan harusnya jam 08.00, tapi gong-nya ketinggalan di kosan Rio, dan Rio ketinggalan di mimpi. Aku harus bagaimana?!',
+      text: 'Ketua, gawat—rundown udah revisi versi dua puluh tujuh dan jam delapan kurang lima! Pembukaan harusnya pukul 08.00 tepat, tapi gong-nya ketinggalan di kosan Rio, dan Rio masih tidur! Kalau molor lima menit aja, dosen di depan pasti melirik jam!',
       choices: [
-        C_('pro', 'Pakai hitung mundur di layar LED. Mulai sekarang, tanpa gong.', -5, 8, 0, 'Dimas menarik napas, lalu berteriak ke HT: “Cue satu, GO!” Pembukaan dimulai dengan rapi. Mencurigakan sekali rapinya.', 'Pembukaan: countdown LED'),
-        C_('ngeles', 'Bilang ini “soft opening”. Yang hard menyusul. Entah kapan.', 3, 2, 0, 'Dimas mencatat “soft opening” dengan huruf kapital. Tak ada yang paham, jadi tak ada yang protes.', 'Pembukaan: soft opening selamanya'),
-        C_('nekat', 'Ganti gong dengan tutup panci dan toa masjid pinjaman.', -9, 12, -4, 'BWOOOONG-KLONTANG! Penonton berdiri. Satu lampu panggung copot karena resonansi, tapi vibes-nya juara.', 'Pembukaan: gong tutup panci')
+        C_('ngeles', 'Tulis di layar: “Soft Opening & Registrasi Ulang”. Yang resmi menyusul.', 3, 2, 0, 'Oke… versi dua puluh tujuh kuubah jadi “Soft Opening” pukul 08.05! Semoga yang duduk di depan nggak sadar ini cuma mengulur waktu!', 'Pembukaan: soft opening pengulur waktu'),
+        C_('pro', 'Hapus slot gong, pakai hitung mundur layar LED. Jalan jam 08.00 tepat.', -5, 8, 0, 'Siap! Hitung mundur tiga-dua-satu di LED, langsung masuk MC di menit nol! Aku pegang HT sekarang, jangan sampai meleset satu detik!', 'Pembukaan: hitung mundur LED tepat waktu'),
+        C_('nekat', 'Pinjam tutup panci di belakang sama toa masjid, pukul pas 08.00!', -9, 12, -4, 'BWOONG—KLONTANG! Tepat pukul 08.00 lewat tiga detik! Satu lampu sorot copot kena getarannya, tapi aula langsung melek semua!', 'Pembukaan: gong tutup panci')
       ]
     },
     mc: {
       who: 'mc', expr: 'panic',
-      text: 'K-Ketua… lututku sudah resign. Tadi mau bilang “Selamat pagi hadirin”, yang keluar “Selamat hadir pagian”. Mereka semua MELIHAT ke arahku. Kenapa penonton punya mata?!',
+      text: 'K-Ketua… cek… satu… dua… lututku gemetar parah. Tadi latihan mau bilang “Selamat pagi hadirin”, yang keluar malah “Selamat hadir pagian”. Mereka semua lihat ke panggung… cek… satu… dua… kenapa penonton harus punya mata sih?!',
       choices: [
-        C_('pro', 'Latihan napas 4-7-8, lalu aku dampingi di baris pertama.', -4, 7, 0, 'Kevin bernapas. Suaranya kembali. Ia membuka acara dengan karisma setara presenter ajang pencarian bakat.', 'MC: ditenangkan dengan sabar'),
-        C_('ngeles', 'Anggap saja penontonnya tumpukan kardus konsumsi.', 3, 2, 0, '“Selamat pagi, para kardus yang berbahagia!” Kevin sudah tenang. Penonton belum.', 'MC: menyapa kardus berbahagia'),
-        C_('nekat', 'Dorong dia ke tengah panggung sambil teriak “IMPROV!”', -9, 11, 0, 'Kevin panik, lalu beatbox 3 menit tanpa napas. Penonton menggila. Karier baru telah lahir.', 'MC: dipaksa beatbox')
+        C_('pro', 'Tarik napas 4-7-8 dulu. Aku berdiri di baris depan biar kamu fokus ke aku.', -4, 7, 0, 'Cek… satu… dua… oke, suaraku balik. Hadirin sekalian, selamat datang di Campus Grand Fest! …aman kan, Ketua?', 'MC: ditenangkan dan didampingi dari baris depan'),
+        C_('nekat', 'Aku dorong ke tengah panggung, nyalakan mic—IMPROVISASI SEKARANG!', -9, 11, 0, 'A—APA?! Cek… satu… *beatbox panik tiga menit* …YO! Hadirin tepuk tangan dong!! Loh, kok mereka malah suka?!', 'MC: didorong improvisasi beatbox'),
+        C_('ngeles', 'Anggap aja semua yang di kursi itu tumpukan kardus konsumsi.', 3, 2, 0, 'Cek… satu… dua… “Selamat pagi, para kardus yang berbahagia!” …tunggu, kok pada hening?', 'MC: menyapa hadirin sebagai kardus')
       ]
     },
     perkap: {
       who: 'perkap', expr: 'shock',
-      text: 'Ketua, ada kabar baik dan buruk. Baiknya: atap kita sekarang punya ventilasi. Buruknya: METEOR! Beneran meteor! Pojok ruangan kebakar, dan di form peminjaman alat tidak ada kolom “benda langit”!',
+      text: 'Laporan situasi, Ketua! Kabar baiknya: atap Lantai 3 sekarang punya sirkulasi udara baru. Kabar buruknya: METEOR! Ada benda langit jatuh menembus plafon, sudut ruangan terbakar, dan di SOP peminjaman alat Sarpras tidak ada prosedur K3 buat batu luar angkasa!',
       choices: [
-        C_('pro', 'Ambil APAR, ikuti SOP, evakuasi sudut itu. Padamkan sampai tuntas.', -7, 6, 0, 'PSSSHHH! Api padam total. Bagas menempelkan label “BARANG BUKTI – JANGAN DIDUDUKI” di meteornya.', 'Meteor: dipadamkan sesuai SOP', () => { G.fireTarget = 0; }),
-        C_('ngeles', 'Pasang banner “SPECIAL EFFECT by Sponsor” di dekat apinya.', 2, 3, -14, 'Sponsor mendadak bangga. Api dikecilkan seadanya pakai taplak. Bau gosongnya dijual sebagai “pengalaman 4D”.', 'Meteor: diklaim sebagai efek sponsor', () => { G.fireTarget = 0.25; }),
-        C_('nekat', 'Biarkan menyala! Jadikan api unggun penutupan, lempar jagung.', -12, 12, -22, 'Jagung bakarnya enak sekali. Plafonnya tidak setuju. Penonton mengira anggaran acara tembus miliaran.', 'Meteor: jadi api unggun jagung bakar', () => { G.fireTarget = 0.6; })
+        C_('pro', 'Ambil APAR di koridor, pasang pembatas, padamkan sesuai SOP K3.', -7, 6, 0, 'Siap, sesuai SOP! Api padam nol persen, area aman. Batunya kusegel pakai lakban sebagai aset temuan—nota ganti rugi plafon kusimpan dulu.', 'Meteor: dipadamkan sesuai SOP K3', () => { G.fireTarget = 0; }),
+        C_('ngeles', 'Kecilkan apinya pakai kain basah, lalu pasang banner “Efek Khusus Sponsor”.', 2, 3, -14, 'Baik, Ketua! Jaminan keamanannya agak tipis, tapi banner sponsor sudah terpasang. Bau gosongnya kulaporkan sebagai aroma panggung 4D.', 'Meteor: diklaim sebagai efek sponsor', () => { G.fireTarget = 0.25; }),
+        C_('nekat', 'Biarkan menyala kecil buat properti penutupan! Lempar jagung ke sana!', -12, 12, -22, 'Siap laksanakan! Meski melanggar K3 berat, jagung bakarnya matang merata. Plafonnya menghitam, tapi anak-anak ngira anggaran kita miliaran.', 'Meteor: disulap jadi api unggun jagung', () => { G.fireTarget = 0.6; })
       ]
     },
     operator: {
       who: 'operator', expr: 'smug',
-      text: 'Penonton di Lantai 2 dengar dentuman tadi dan mulai gelisah. Aku bisa tutupi pakai audio-lighting biar dikira bagian show. Mau kuputar apa? Cepat, sebelum ada yang telepon ibunya.',
+      text: 'Anak-anak di Lantai 2 dengar dentuman tadi, udah mulai lirik-lirik pintu keluar. Aku bisa tutupi lewat mixer sama lampu sebelum ada yang lapor grup orang tua. …Mau kuputar apa, Ketua?',
       choices: [
-        C_('pro', 'Orkestra epik + lampu merah sinkron. Mainkan seperti film bioskop.', -4, 8, 0, 'DUN DUN DUNNN! Penonton berdiri dan tepuk tangan. “Gila, produksinya niat banget!”', 'Musik: orkestra epik'),
-        C_('ngeles', 'Putar lagu santai, MC bilang itu cuma ledakan balon.', 3, 2, 0, 'Lo-fi mengalun di tengah bau gosong. Anehnya menenangkan. Anehnya juga tidak ada balon.', 'Musik: lo-fi dan teori balon'),
-        C_('nekat', 'DANGDUT KOPLO. VOLUME 200%. BIAR METEORNYA JOGET.', -8, 12, -9, 'Satu speaker meledak dengan terhormat. Rektor tertangkap kamera menggoyangkan jempol.', 'Musik: koplo volume 200%')
+        C_('nekat', 'DANGDUT KOPLO FULL VOLUME! BIAR SEKALIAN JOGET SEMUA!', -8, 12, -9, 'Satu speaker udah bau gosong tuh. Tapi lihat ke bawah—Pak Rektor sampai goyang jempol. Yang penting fader-ku masih utuh.', 'Musik: dangdut koplo volume maksimal'),
+        C_('pro', 'Putar instrumen orkestra epik, sinkronkan lampu merah biar kelihatan bagian acara.', -4, 8, 0, 'Beres. Lighting merah masuk, orkestra naik. Penonton malah tepuk tangan karena dikira pembuka segmen baru.', 'Musik: orkestra epik sinkron lampu'),
+        C_('ngeles', 'Putar lagu santai aja, nanti MC bilang itu tadi cuma balon dekor meletus.', 3, 2, 0, 'Lo-fi jalan. Aneh juga sih, ada bau asap tapi musiknya kayak kafe skripsi. Untung mereka nurut.', 'Musik: lo-fi dan alasan balon meletus')
       ]
     },
     logistik: {
       who: 'konsumsi', expr: 'shock',
-      text: 'PIPA UTAMA JEBOL! Ditambah hujan badai, lobby jadi kolam renang! Kardus konsumsi berlayar sendiri-sendiri. Kalau nasi kotak tenggelam, besok nama kita masuk skripsi orang sebagai studi kasus!',
+      text: 'KETUA!! PIPA INDUK JEBOL! Ditambah hujan badai, lobby Lantai 1 jadi kolam renang! Kardus nasi kotak udah pada berlayar sendiri! Kalau sampai tenggelam semua, uang kas kita minus tujuh turunan!',
       choices: [
-        C_('pro', 'Aku angkut sendiri 3 kardus utama ke Lantai 2. Catat inventarisnya!', -5, 8, 0, 'Sinta menyalakan stopwatch. Ambil kardus yang bertanda (!) lalu bawa ke titik evakuasi di Lantai 2.', 'Banjir: evakuasi heroik', () => { G.need = 3; }),
-        C_('ngeles', 'Bentuk “rantai manusia”. Aku mandornya, cukup bawa 2 kardus.', 3, 1, 0, 'Rantai manusianya berisi tiga orang dan satu galon. Tetap saja, bebanmu berkurang. Ambil 2 kardus ke Lantai 2.', 'Banjir: jadi mandor rantai manusia', () => { G.need = 2; }),
-        C_('nekat', 'Satu kardus jadi rakit, konten live “Arung Jeram Kampus”!', -10, 12, -6, 'Live-mu ditonton 40 ribu orang. Selamatkan minimal 1 kardus legendaris itu ke Lantai 2.', 'Banjir: arung jeram live', () => { G.need = 1; })
+        C_('ngeles', 'Bentuk rantai manusia! Aku bantu pantau, cukup selamatkan 2 kardus inti.', 3, 1, 0, 'KETUA!! Rantai manusianya isinya tiga panitia sama satu galon kosong, tapi oke—ambil 2 kardus bertanda (!) ke titik aman Lantai 2!', 'Banjir: rantai manusia darurat', () => { G.need = 2; }),
+        C_('pro', 'Aku angkut sendiri 3 kardus utama ke Lantai 2 sekarang. Catat jumlahnya!', -5, 8, 0, 'KETUA!! Aku nyalakan stopwatch! Ambil 3 kardus yang masih selamat (!) terus naik ke titik evakuasi Lantai 2!', 'Banjir: evakuasi 3 kardus utama', () => { G.need = 3; }),
+        C_('nekat', 'Naiki satu kardus jadi rakit, sekalian live IG “Arung Jeram Kampus”!', -10, 12, -6, 'KETUA!! Live-nya langsung tembus 40 ribu penonton! Cepat selamatkan minimal 1 kardus keramat itu ke Lantai 2!', 'Banjir: konten live arung jeram', () => { G.need = 1; })
       ]
     },
     satpam: {
       who: 'satpam', expr: 'neutral',
-      text: 'Kunci ruang kontrol? Ada, Mas. Tapi gedung ini kalau mati lampu suka… ramai. Tadi ada yang pinjam toilet, padahal toiletnya sudah dibongkar tahun 1998. Mau kuncinya buat apa?',
+      text: '*Hela napas panjang…* Kunci ruang kontrol ada di pos, Mas. Tapi gedung ini kalau listrik padam suka… ramai. Tadi ada yang permisi ke toilet di pojok sana, padahal toiletnya sudah dibongkar tahun 1998. Mas butuh kuncinya buat apa?',
       choices: [
-        C_('pro', 'Tunjukkan surat izin acara dan tanda tangani form peminjaman.', -4, 6, 0, 'Pak Darto membaca surat dengan senter selama sangat lama. “Lengkap. Ini kuncinya. Jangan nengok ke belakang.”', 'Kunci: lewat prosedur resmi'),
-        C_('ngeles', 'Tawarkan kopi sponsor dan janji namanya masuk ucapan terima kasih.', 2, 2, 0, '“Dari dulu saya cuma pengen disebut MC.” Matanya berkaca-kaca. Kunci pun berpindah tangan.', 'Kunci: barter kopi'),
-        C_('nekat', 'Tantang adu pantun di tengah banjir dan gelap.', -8, 10, 0, '“Ikan hiu makan tomat…” Pertarungan sengit. Penonton turun menonton. Kunci kamu menangkan dengan skor 3-2.', 'Kunci: menang adu pantun')
+        C_('pro', 'Ini surat izin acara dan form Sarpras-nya, Pak. Saya tanda tangan peminjaman.', -4, 6, 0, '*Hela napas panjang…* Suratnya lengkap, Mas. Ini kuncinya. Naik pelan-pelan saja di Lantai 3, jangan nengok kalau ada yang manggil dari belakang.', 'Kunci: prosedur surat izin resmi'),
+        C_('ngeles', 'Saya bawakan kopi panitia, Pak. Nanti nama Pak Darto saya minta MC sebut.', 2, 2, 0, '*Hela napas panjang…* Dua puluh tahun jaga baru kali ini disebut di panggung, Mas. Pegang kuncinya baik-baik, jangan sampai jatuh di atas.', 'Kunci: negosiasi kopi dan ucapan terima kasih'),
+        C_('nekat', 'Ayo adu pantun dua ronde di tengah banjir, Pak! Kalau menang saya bawa kuncinya.', -8, 10, 0, '*Hela napas panjang…* Mas ini berani juga di gelap-gelap begini. Ya sudah, tiga-dua untuk Mas. Ambil kuncinya, jaga diri di atas.', 'Kunci: menang adu pantun lawan Pak Darto')
       ]
     },
     dodi: {
       who: 'dodi', expr: 'horror',
-      text: 'hhHhHh… SIAPA… yang menempel dekorasi… pakai DOUBLE TAPE… di dindingkuuu…? Dua puluh tahun catnya kujaga… Ketuaaa… kau yang tanda tangan proposalnya…',
+      text: 'hhHhHh… SIAPA… yang nempel dekorasi… pakai DOUBLE TAPE… di dindingkuuu…? Dua puluh tahun… catnya kujagaaa… Ketuaaa… kau yang tanda tangan proposalnyaaa…',
       choices: [
-        C_('pro', 'Minta maaf dengan sopan, baca doa, janji cat ulang temboknya.', -6, 6, 0, 'Dodi bersin panjang. “Lho, kok aku di sini?” Penunggunya pergi setelah menerima RAB pengecatan.', 'Kesurupan: diselesaikan baik-baik', () => KP.Main.freeDodi()),
-        C_('ngeles', 'Tawarkan e-sertifikat panitia + 2 SKP kalau mau keluar.', 3, 2, 0, '“…ada tanda tangan basahnya?” Setelah negosiasi alot, ia keluar dengan syarat namanya dieja benar.', 'Kesurupan: disogok e-sertifikat', () => KP.Main.freeDodi()),
-        C_('nekat', 'Ajak si penunggu bikin konten joget bareng.', -14, 15, 0, 'Videonya FYP dalam 4 menit. Penunggunya puas dan pamit. Kamu yakin tadi ada bayangan ketiga yang ikut joget.', 'Kesurupan: kolab joget dengan penunggu', () => KP.Main.freeDodi())
+        C_('nekat', 'Ajak si penunggu bikin video joget singkat biar tenang!', -14, 15, 0, '“…hHhh… ya sudah, rekam yang rapi…” — Eh, Ketua?! Leherku kok pegal banget, tadi aku ngapain ya?!', 'Kesurupan: diajak kolab joget sampai keluar', () => KP.Main.freeDodi()),
+        C_('pro', 'Maafkan kami, kami berjanji cat ulang dindingnya setelah acara selesai.', -6, 6, 0, '“…pastikan pakai cat dasar dua lapis…” — Aduh, Ketua?! Kok aku berdiri di sini sambil pegang lakban?!', 'Kesurupan: minta maaf dan janji cat ulang', () => KP.Main.freeDodi()),
+        C_('ngeles', 'Kalau mau keluar, kami kasih e-sertifikat panitia kehormatan + 2 poin SKP.', 3, 2, 0, '“…e-sertifikatnya… jangan typo namaku…” — Eh?! Aku barusan ketiduran berdiri atau gimana, Ketua?!', 'Kesurupan: negosiasi e-sertifikat dan SKP', () => KP.Main.freeDodi())
       ]
     },
     operator2: {
       who: 'operator', expr: 'panic',
-      text: 'Akhirnya dibuka!! Aku dikunci dari dalam oleh… tidak mau bahas. Panel utama basah, genset tinggal napas terakhir. Penutupan harus ada lampu. Rencananya?',
+      text: 'Akhirnya kebuka juga! Tadi pintunya ngunci sendiri dari dalam, nggak mau bahas ah… panel utamanya basah kena rembesan, genset tinggal napas terakhir. Penutupan harus nyala. …Mau kuputar atau kuapakan panelnya, Ketua?',
       choices: [
-        C_('pro', 'Jalankan genset sesuai prosedur, prioritaskan panggung.', -5, 7, 10, 'Genset menyala dengan batuk heroik. Panggung kembali terang. Mbak Ayu hampir menangis.', 'Listrik: genset prosedural'),
-        C_('ngeles', 'Jadikan “Konser Intim Cahaya HP”. Nyalakan seperlunya.', 3, 2, 0, 'Ratusan senter HP melambai. Hemat listrik dan terlihat disengaja.', 'Listrik: konser cahaya HP'),
-        C_('nekat', 'Sambung langsung kabel basah ke stop kontak. Pakai sandal jepit.', -14, 12, -16, 'BZZZT! Rambutmu berdiri, panggung menyala dua kali lebih terang. Fisika memilih memaafkanmu hari ini.', 'Listrik: jumper kabel basah')
+        C_('pro', 'Jalankan genset sesuai beban minimum, prioritaskan lampu dan suara panggung.', -5, 7, 10, 'Oke… beban non-prioritas kumatiin, genset naik pelan. Panggung nyala lagi. Untung fader-nya nggak korslet.', 'Listrik: pemulihan genset bertahap'),
+        C_('nekat', 'Jumper langsung kabel basah ke jalur panggung! Pakai sandal jepit!', -14, 12, -16, 'BZZZT! Gila ya kamu—listriknya malah nyala dua kali lipat! Rambutmu berdiri tuh, tapi panggung terang benderang.', 'Listrik: jumper kabel basah darurat'),
+        C_('ngeles', 'Biarkan redup, jadikan “Konser Intim Senter HP” biar hemat genset.', 3, 2, 0, 'Semua penonton nyalain flash HP. Hemat daya, dan di kamera kelihatan kayak acara akustik mahal.', 'Listrik: konsep konser senter HP')
       ]
     },
     rektor: {
       who: 'rektor', expr: 'angry',
-      text: 'Ketua Panitia. Saya sudah kena serpihan meteor, kaus kaki saya basah, dan sekarang gelap. Barusan ada “mahasiswa” tanpa wajah minta tanda tangan KRS. Beri saya satu alasan untuk tidak pulang.',
+      text: 'Hm. Ketua Panitia. Saya sudah kena serpihan plafon, kaus kaki saya terendam, dan gedungnya gelap. Barusan ada mahasiswa tanpa wajah menanyakan tanda tangan KRS. Beri saya satu alasan yang masuk akal untuk tidak pulang sekarang.',
       choices: [
-        C_('pro', 'Jujur: jelaskan kendala dan rencana pemulihan.', -5, 5, 0, '“Hm. Jarang ada panitia jujur.” Prof. Bambang duduk kembali.', 'Rektor: diberi laporan jujur', () => { G.vip += 90; }),
-        C_('ngeles', '“Ini teater imersif, Prof. Bapak pemeran utamanya.”', 2, 3, 0, 'Ia merapikan kerah. “Pantas akting saya natural.” Kesabarannya terisi ulang.', 'Rektor: diangkat jadi pemeran utama', () => { G.vip += 75; }),
-        C_('nekat', 'Sodorkan dua nasi kotak dan sembunyikan sepatunya.', -9, 9, 0, 'Beliau tidak bisa pulang tanpa sepatu, dan ayam bakarnya ternyata enak. Strategi brilian sekaligus melanggar etika.', 'Rektor: sepatunya disandera', () => { G.vip += 130; })
+        C_('pro', 'Saya jujur, Prof: atap jebol dan pipa bocor, tapi genset sedang kami pulihkan.', -5, 5, 0, 'Hm. Jarang ada ketua panitia yang mau mengaku tanpa memutar fakta. Baik, saya tunggu sampai penutupan.', 'Rektor: menerima laporan jujur', () => { G.vip += 90; }),
+        C_('nekat', 'Saya bawakan dua nasi kotak hangat, tapi maaf sepatu Bapak saya amankan dulu.', -9, 9, 0, 'Hm… mengambil sepatu rektor itu pelanggaran etika berat. …Tapi ayam bakarnya memang masih hangat. Saya duduk dulu.', 'Rektor: ditahan pakai nasi kotak dan sepatu', () => { G.vip += 130; }),
+        C_('ngeles', 'Ini konsep teater imersif tentang ketahanan mahasiswa, Prof. Bapak tamu utamanya.', 2, 3, 0, 'Hm. Kalau begitu kaus kaki basah ini bagian dari peran juga? Baiklah, lanjutkan pertunjukan kalian.', 'Rektor: yakin ini teater imersif', () => { G.vip += 75; })
       ]
     },
     speech1: {
       who: 'mc', expr: 'happy', speaker: { name: 'Podium Penutupan', role: 'Semua mata tertuju padamu' },
-      text: 'Lampu sorot mengarah kepadamu. Panggung miring, lantai masih basah, plafon berasap, dan dari balkon ada sosok yang bertepuk tangan terlalu pelan. Mikrofon menyala. Kalimat pembukamu?',
+      text: 'Oke… oke… lampu sorot mengarah ke podium. Lantai masih lembap, plafon masih bau asap, dan di balkon atas ada sosok yang bertepuk tangan terlalu pelan. Mikrofon aktif. Kalimat pembukamu?',
       choices: [
-        C_('pro', 'Paparkan capaian acara dengan tenang dan terstruktur.', -4, 8, 0, 'Pidatomu setenang laporan pertanggungjawaban yang sudah di-ACC. Hadirin menyimak.', 'Pidato: laporan terstruktur'),
-        C_('ngeles', '“Meteor, banjir, dan gelap tadi… SEMUANYA sesuai konsep.”', 2, 3, 0, 'Hening dua detik. Lalu: “OOOHHH!” Mereka mengangguk-angguk sok paham.', 'Pidato: semuanya sesuai konsep'),
-        C_('nekat', 'Undang “penunggu gedung” naik panggung untuk foto bersama.', -11, 13, 0, 'Fotonya menampilkan 14 orang. Yang naik panggung cuma 11. Internet akan menyukainya.', 'Pidato: foto bareng penunggu')
+        C_('pro', 'Sampaikan capaian acara dengan tenang dan apresiasi semua yang bertahan.', -4, 8, 0, 'Suaramu datar tapi mantap, persis seperti saat memimpin rapat evaluasi tengah malam. Seluruh aula menyimak.', 'Pidato: penyampaian tenang dan rapi'),
+        C_('ngeles', '“Meteor, banjir, dan mati lampu tadi… adalah simbol perjuangan mahasiswa!”', 2, 3, 0, 'Aula hening dua detik. Lalu beberapa dosen mengangguk-angguk serius seolah memang membaca proposalnya.', 'Pidato: semua bencana diklaim sebagai simbol'),
+        C_('nekat', '“Sekalian saya undang penunggu gedung ini ikut foto penutupan di panggung!”', -11, 13, 0, 'Kamera Fira menjepret. Di layar preview ada 14 kepala, padahal yang naik podium cuma 11 orang.', 'Pidato: ajak penunggu gedung foto bersama')
       ]
     },
     speech2: {
       who: 'rektor', expr: 'neutral', speaker: { name: 'Podium Penutupan', role: 'Kalimat terakhir' },
-      text: 'Jam hampir 17.00. Prof. Bambang menunggu, kamera siaran langsung menyala, dan kakimu mulai terasa seperti agar-agar. Bagaimana kamu menutup Campus Grand Fest?',
+      text: 'Jam hampir 17.00. Prof. Bambang memperhatikan dari kursi depan, kamera dokumentasi masih merekam, dan kakimu nyaris tak terasa. Bagaimana kamu menutup Campus Grand Fest?',
       choices: [
-        C_('pro', 'Panggil seluruh panitia ke panggung dan ucapkan terima kasih.', 6, 8, 0, 'Panitia berpelukan sambil menangis. Beban di pundakmu turun separuh. “Dengan ini… acara DITUTUP.”', 'Penutup: berbagi panggung dengan panitia'),
-        C_('ngeles', 'Klaim ini pelopor “Sustainable Disaster Event”, tutup cepat.', 2, 3, 0, 'Istilah itu langsung masuk proposal tiga kampus lain. Kamu menutup acara sebelum ada yang bertanya.', 'Penutup: sustainable disaster event'),
-        C_('nekat', 'STAGE DIVE ke arah penonton sambil teriak “DITUTUP!!!”', -14, 15, -18, 'Penonton menangkapmu. Sebagian besar. Panggungnya retak dengan sangat dramatis.', 'Penutup: stage dive')
+        C_('ngeles', 'Resmikan ini sebagai “Festival Tanggap Bencana Pertama” lalu tutup cepat.', 2, 3, 0, 'Istilah itu langsung dicatat anak-anak UKM lain. Sebelum ada yang sempat tanya soal LPJ, palu penutupan sudah diketok.', 'Penutup: festival tanggap bencana'),
+        C_('pro', 'Panggil seluruh panitia naik ke panggung dan berterima kasih satu per satu.', 6, 8, 0, 'Sinta, Dimas, Kevin, Bagas, Mbak Ayu, dan yang lain naik sambil mata berkaca-kaca. “Dengan ini… acara resmi DITUTUP.”', 'Penutup: berbagi panggung dengan panitia'),
+        C_('nekat', 'Lompat STAGE DIVE ke arah penonton sambil teriak “ACARA DITUTUP!!!”', -14, 15, -18, 'Sebagian besar penonton sigap menangkapmu. Papan panggung di tepi retak, tapi sorak sorainya mengguncang gedung.', 'Penutup: stage dive penutupan')
       ]
     }
   };
 
   const QUESTS = {
-    konsumsi: { phase: 1, title: 'Cek Konsumsi', desc: 'Temui Kadiv Konsumsi di area kardus, Lantai 1.', npc: 'konsumsi' },
-    acara: { phase: 1, title: 'Mulai Pembukaan!', desc: 'Lari ke Lantai 3 dan suruh Kadiv Acara memulai pembukaan.', npc: 'acara' },
-    mc: { phase: 1, title: 'Tenangkan MC', desc: 'MC demam panggung! Turun ke panggung Lantai 2.', npc: 'mc' },
-    perkap: { phase: 2, title: 'METEOR! 🔥', desc: 'Atap Lantai 3 jebol. Temui Kadiv Perkap di dekat api.', npc: 'perkap', urgent: true },
-    operator: { phase: 2, title: 'Samarkan Sebagai Efek', desc: 'Minta Operator di ruang kontrol memutar musik.', npc: 'operator', urgent: true },
-    logistik: { phase: 2, title: 'BANJIR BANDANG! 🌊', desc: 'Temui Sinta di dekat tangga lebar Lantai 1.', npc: 'konsumsi', urgent: true },
-    evakuasi: { phase: 2, title: 'Evakuasi Logistik', desc: 'Ambil kardus hanyut di Lantai 1, bawa ke titik evakuasi Lantai 2.', urgent: true },
-    pintu: { phase: 3, title: 'Mati Total', desc: 'Cek ruang kontrol di Lantai 3. Nyalakan nyali (dan senter).', pos: () => KP.World.DOOR_POS, label: 'Pintu kontrol', urgent: true },
-    satpam: { phase: 3, title: 'Cari Kunci Cadangan', desc: 'Pintu terkunci. Pak Darto di Lantai 1 menyimpan kuncinya.', npc: 'satpam', urgent: true },
-    dodi: { phase: 3, title: 'Panitia Kesurupan', desc: 'Dodi menghadang di sayap kiri Lantai 3. Tenangkan dia.', npc: 'dodi', urgent: true },
-    buka: { phase: 3, title: 'Buka Ruang Kontrol', desc: 'Pakai kunci pada pintu ruang kontrol Lantai 3.', pos: () => KP.World.DOOR_POS, label: 'Pintu kontrol', urgent: true },
-    operator2: { phase: 3, title: 'Pulihkan Listrik', desc: 'Bicara dengan Operator di dalam ruang kontrol.', npc: 'operator', urgent: true },
-    pidato: { phase: 4, title: 'Pidato Penutupan', desc: 'Naik ke panggung Lantai 2 dan berdiri di podium.', pos: () => KP.World.PODIUM_POS, label: 'Podium' }
+    konsumsi: { phase: 1, title: 'Cek Konsumsi', desc: 'Temui Sinta (Kadiv Konsumsi) di area kardus Lantai 1.', npc: 'konsumsi' },
+    acara: { phase: 1, title: 'Mulai Pembukaan', desc: 'Naik ke Lantai 3 dan temui Dimas di Sekretariat Panitia.', npc: 'acara' },
+    mc: { phase: 1, title: 'Tenangkan MC', desc: 'Kevin gemetar di panggung Lantai 2. Samperi dia sebelum telat.', npc: 'mc' },
+    perkap: { phase: 2, title: 'Meteor di Lantai 3!', desc: 'Atap jebol! Temui Bagas (Kadiv Perkap) di dekat titik api.', npc: 'perkap', urgent: true },
+    operator: { phase: 2, title: 'Alihkan Perhatian', desc: 'Minta Mbak Ayu di Ruang Kontrol Lantai 3 memutar musik pengalih.', npc: 'operator', urgent: true },
+    logistik: { phase: 2, title: 'Banjir Lobby Lantai 1', desc: 'Temui Sinta di dekat tangga lebar Lantai 1.', npc: 'konsumsi', urgent: true },
+    evakuasi: { phase: 2, title: 'Selamatkan Nasi Kotak', desc: 'Angkut kardus hanyut dari Lantai 1 ke titik evakuasi Lantai 2.', urgent: true },
+    pintu: { phase: 3, title: 'Listrik Padam Total', desc: 'Cek pintu Ruang Kontrol di Lantai 3.', pos: () => KP.World.DOOR_POS, label: 'Pintu kontrol', urgent: true },
+    satpam: { phase: 3, title: 'Minta Kunci Cadangan', desc: 'Pintu terkunci dari dalam. Temui Pak Darto di Lantai 1.', npc: 'satpam', urgent: true },
+    dodi: { phase: 3, title: 'Panitia Kesurupan', desc: 'Dodi menghalangi lorong sayap kiri Lantai 3. Tenangkan dia.', npc: 'dodi', urgent: true },
+    buka: { phase: 3, title: 'Buka Ruang Kontrol', desc: 'Gunakan kunci Pak Darto di pintu Ruang Kontrol Lantai 3.', pos: () => KP.World.DOOR_POS, label: 'Pintu kontrol', urgent: true },
+    operator2: { phase: 3, title: 'Nyalakan Genset', desc: 'Bicara dengan Mbak Ayu di dalam Ruang Kontrol.', npc: 'operator', urgent: true },
+    pidato: { phase: 4, title: 'Pidato Penutupan', desc: 'Naik ke panggung Aula Utama Lantai 2 dan berdiri di podium.', pos: () => KP.World.PODIUM_POS, label: 'Podium' }
   };
 
   const QUEST_ORDER = ['konsumsi', 'acara', 'mc', 'perkap', 'operator', 'logistik', 'evakuasi', 'pintu', 'satpam', 'dodi', 'buka', 'operator2', 'pidato'];
 
   const ENDINGS = {
-    A: { icon: '🏆', title: 'ENDING A — LEGENDA KAMPUS', color: '#ffd23f', text: 'Rektor berdiri dan bertepuk tangan paling keras. “Meteornya, banjirnya, hantunya… stage effect paling jenius dalam 30 tahun karier saya!” Namamu diabadikan sebagai nama toilet Lantai 2. Panitia tahun depan menatap fotomu dan gemetar: standarnya terlalu tinggi.' },
-    B: { icon: '🚑', title: 'ENDING B — TUMBAL PROYEK', color: '#ff6b6b', text: 'Acaranya beres. Kamu tidak. Begitu kata “DITUTUP” keluar, pandanganmu gelap dan kamu bangun di UGD dengan infus rasa kopi sachet. Di grup panitia ada foto “kamu” sedang memimpin evaluasi malam ini, tersenyum terlalu lebar, dengan mata yang menyala merah.' },
-    C: { icon: '📺', title: 'ENDING C — VIRAL BERITA NASIONAL', color: '#38e8ff', text: '“FESTIVAL KAMPUS PALING KACAU ABAD INI” tayang di semua stasiun TV. Tagarmu trending tiga hari. Rektor memanggilmu ke ruangannya, membuka mulut untuk marah, melihat angka pendaftar mahasiswa baru naik 400%, lalu menutupnya lagi. Ia masih bingung sampai sekarang.' },
-    D: { icon: '✈️', title: 'ENDING D — KABUR KE LUAR NEGERI', color: '#b99bff', text: 'Kamu menendang pintu darurat dan tidak menoleh lagi. Tiga hari kemudian kamu sudah memerah susu domba di negeri yang tidak mengenal kata “proposal”. HT-mu sesekali masih berbunyi: “Ketua… posisi di mana?” Kamu melemparnya ke danau.' }
+    A: { icon: '🏆', title: 'ENDING A — LEGENDA KAMPUS', color: '#ffd23f', text: 'Prof. Bambang berdiri dari kursinya, hampir tertawa, lalu bertepuk tangan paling keras. “Meteor, banjir, listrik padam… manajemen krisis terbaik yang pernah saya lihat di kampus ini.” Namamu diabadikan di plakat toilet Lantai 2, dan panitia angkatan berikutnya menatap fotomu sambil menghela napas.' },
+    B: { icon: '🚑', title: 'ENDING B — TUMBAL PROYEK', color: '#ff6b6b', text: 'Acaranya selesai. Kamu tumbang begitu saja. Kata “DITUTUP” baru keluar, pandanganmu gelap dan kamu sadar di UGD dengan infus serta bau minyak kayu putih. Di grup panitia malam itu beredar foto “kamu” memimpin rapat evaluasi—tersenyum terlalu lebar di ruang gelap.' },
+    C: { icon: '📺', title: 'ENDING C — VIRAL BERITA NASIONAL', color: '#38e8ff', text: '“FESTIVAL KAMPUS PALING KACAU TAHUN INI” masuk siaran berita malam. Prof. Bambang memanggilmu ke ruang rektorat, sempat terdiam lama melihat angka pendaftar mahasiswa baru melonjak drastis, lalu menutup map LPJ tanpa berkomentar lagi.' },
+    D: { icon: '✈️', title: 'ENDING D — KABUR LEWAT PINTU DARURAT', color: '#b99bff', text: 'Kamu mendorong pintu darurat Lantai 1 dan berjalan cepat tanpa menoleh ke belakang. Tiga hari kemudian ponselmu sudah ganti nomor baru di kota yang jauh dari kata “rundown”. HT panitia yang lupa kamu matikan sesekali masih berbunyi lirih sebelum kamu buang ke laci.' }
   };
 
   const AMBIENT = {
-    1: ['Kak, toilet di mana ya?', 'Wih, panggungnya niat banget!', 'HT-ku isinya cuma orang makan.', 'Ketua! Semangat! (jangan tanya aku bantu apa)', 'Doorprize-nya motor, kan? KAN?', 'Lanyard-ku ketuker sama dosen.'],
-    2: ['ITU BINTANG JATUH ATAU TUGAS AKHIR?!', 'Efeknya realistis banget, anjay!', 'Sepatuku jadi akuarium.', 'Ketua, galonnya berenang!', 'Asuransi acara kita… ada, kan?', 'Aku cuma daftar buat SKP, bukan buat bertahan hidup!'],
-    3: ['Tadi absen 40 orang, kok sekarang 41…', 'Dengar gamelan nggak? Kita kan nggak nyewa.', 'Jangan matiin senternya, plis.', 'Yang di sebelahku dingin banget…', '…Ketua… belum… dievaluasi…', 'Aku mau pulang tapi pintunya makin jauh.'],
-    4: ['Sedikit lagi! Kita bisa!', 'Ini acara terbaik/terburuk seumur hidupku.', 'Cepat ke podium, Ketua!', 'Aku sudah live ke 10 ribu orang!', 'Habis ini evaluasi sampai subuh, ya?']
+    1: ['Kak, toilet Lantai 1 sebelah mana ya?', 'Wih, panggungnya niat juga ya tahun ini.', 'Grup HT isinya cuma orang nanya konsumsi.', 'Semangat, Ketua! Aku bantu doa dari belakang ya.', 'Doorprize utamanya beneran kompor listrik, Kak?', 'Lanyard panitia sama peserta warnanya mirip banget.'],
+    2: ['ITU ATAP BENERAN JEBOL ATAU DEKORASI?!', 'Efek asapnya realistis banget, ini pakai mesin apa?', 'Sepatu putihku sudah resmi jadi akuarium.', 'Ketua, galon kosongnya ikut berenang ke depan!', 'Aku daftar panitia cuma cari 2 SKP, bukan survival!', 'Tolong bilang ke Sie Konsumsi risolnya masih aman!'],
+    3: ['Tadi absen di meja Melati 40 orang, kok sekarang 41…', 'Kalian dengar suara gamelan pelan dari lorong nggak?', 'Jangan jauh-jauh dari yang pegang senter, plis.', 'Yang berdiri di ujung tangga tadi dingin banget hawanya…', '…Ketua… LPJ tahun sembilan delapan… belum selesai…', 'Pintunya kok rasanya makin jauh tiap aku jalan…'],
+    4: ['Dikit lagi jam lima! Tahan, Ketua!', 'Ini acara paling kacau sekaligus paling berkesan.', 'Ayo ke podium, Prof. Bambang udah nunggu!', 'Fira udah foto ratusan kali dari tadi, santai banget.', 'Habis penutupan langsung rapat evaluasi sampai subuh, ya?']
   };
 
   KP.Story = { START_STATS, G, PHASES, STORY, QUESTS, QUEST_ORDER, ENDINGS, AMBIENT };

@@ -133,24 +133,78 @@
     const hex = v => '#' + ('000000' + v.toString(16)).slice(-6);
     const col = i => hex(c.parts[i].mat.color.getHex());
     const dark = G.horror;
+    const ghost = c.ghost;
+
+    const themes = {
+      konsumsi: ['#7c4d25', '#3e2715', 'tiles'],
+      satpam: ['#1d2b44', '#0f1726', 'stripes'],
+      mc: ['#5c1638', '#220b1c', 'stage'],
+      rektor: ['#3b242c', '#1c1116', 'vip'],
+      operator: ['#18343d', '#0d1921', 'eq'],
+      acara: ['#2a3554', '#161d33', 'board'],
+      perkap: ['#283d30', '#132018', 'board'],
+      dodi: ['#2e3345', '#171b28', 'board']
+    };
+    const [bgA, bgB, motif] = (dark || ghost)
+      ? ['#24070f', '#090308', 'horror']
+      : (themes[npc.id] || ['#2b395e', '#172038', 'board']);
+
     const gr = g.createLinearGradient(0, 0, 0, 340);
-    gr.addColorStop(0, dark ? '#2a0611' : '#4cc3ff');
-    gr.addColorStop(1, dark ? '#05010a' : '#6b4bd6');
+    gr.addColorStop(0, bgA);
+    gr.addColorStop(1, bgB);
     g.fillStyle = gr;
     g.fillRect(0, 0, 300, 340);
+
+    // Role-themed background motif
+    g.save();
+    if (motif === 'stage') {
+      g.fillStyle = 'rgba(255,214,102,0.12)';
+      g.beginPath(); g.moveTo(150, -10); g.lineTo(20, 340); g.lineTo(280, 340); g.closePath(); g.fill();
+    } else if (motif === 'eq') {
+      g.fillStyle = 'rgba(93,242,138,0.18)';
+      for (let i = 0; i < 8; i++) {
+        const h = 30 + ((i * 29) % 70);
+        g.fillRect(24 + i * 33, 330 - h, 20, h);
+      }
+    } else if (motif === 'stripes') {
+      g.fillStyle = 'rgba(255,255,255,0.05)';
+      for (let y = 20; y < 340; y += 28) g.fillRect(0, y, 300, 6);
+    } else if (motif === 'vip') {
+      g.strokeStyle = 'rgba(218,165,32,0.22)'; g.lineWidth = 4;
+      g.strokeRect(14, 14, 272, 312);
+    } else if (motif === 'horror') {
+      g.fillStyle = 'rgba(255,30,60,0.08)';
+      for (let y = 16; y < 340; y += 22) g.fillRect(0, y, 300, 3);
+    } else {
+      g.strokeStyle = 'rgba(255,255,255,0.07)'; g.lineWidth = 2;
+      for (let x = 30; x < 300; x += 60) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 340); g.stroke(); }
+    }
+    g.restore();
 
     const rr = (x, y, w, h, r, f) => {
       g.fillStyle = f; g.beginPath(); g.moveTo(x + r, y);
       g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
       g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill();
     };
-    const ghost = c.ghost;
     const shirt = ghost ? '#07060b' : (c.shirtHex !== undefined ? hex(c.shirtHex) : col(0));
     const headPart = c.parts[6] || c.parts[5] || c.parts[2];
     const skin = ghost ? '#120c14' : (c.skinHex !== undefined ? hex(c.skinHex) : hex(headPart.mat.color.getHex()));
     const style = o.style, hair = ghost ? '#000' : hex(o.hair ?? 0x24170f), hj = hex(o.hijab ?? 0x8e5bb5);
 
     rr(40, 255, 220, 120, 40, shirt);
+    if (!ghost) {
+      // Collar / lanyard / role accent on torso
+      if (o.prop === 'blazer') {
+        g.fillStyle = '#fff'; g.beginPath(); g.moveTo(118, 255); g.lineTo(150, 315); g.lineTo(182, 255); g.closePath(); g.fill();
+        g.fillStyle = '#b51224'; g.beginPath(); g.moveTo(143, 258); g.lineTo(157, 258); g.lineTo(154, 330); g.lineTo(146, 330); g.closePath(); g.fill();
+      } else if (o.lanyard) {
+        g.strokeStyle = hex(o.lanyard); g.lineWidth = 8;
+        g.beginPath(); g.moveTo(106, 255); g.lineTo(150, 326); g.lineTo(194, 255); g.stroke();
+        rr(132, 314, 36, 26, 4, '#f8fafc');
+      }
+      if (o.prop === 'apron') rr(82, 272, 136, 75, 14, '#f78c25');
+    }
+
     if (style === 'long') rr(46, 50, 208, 240, 60, hair);
     if (style === 'hijab') { rr(38, 28, 224, 260, 100, hj); rr(30, 240, 240, 90, 45, hj); }
     rr(66, 66, 168, 196, style === 'hijab' ? 76 : 50, skin);
@@ -161,8 +215,6 @@
     if (style === 'cap') { const cc = hex(o.capColor ?? 0x1d3557); rr(58, 24, 184, 66, 34, cc); rr(40, 78, 220, 18, 9, cc); }
     if (o.headset) { g.strokeStyle = '#15151c'; g.lineWidth = 14; g.beginPath(); g.arc(150, 135, 104, Math.PI * 1.03, Math.PI * 1.97); g.stroke(); rr(38, 115, 32, 66, 12, '#d63434'); rr(230, 115, 32, 66, 12, '#d63434'); }
   }
-
-  const TAGS = { pro: 'PROFESIONAL', ngeles: 'NGELES', nekat: 'NEKAT' };
 
   function openDialog(spec) {
     const G = KP.Story.G, { key, player } = KP.NPCs, Sound = KP.Audio;
@@ -175,7 +227,8 @@
       const p = npc.ch.group.position;
       if (npc.id !== 'dodi') npc.ch.group.rotation.y = Math.atan2(player.pos.x - p.x, player.pos.z - p.z);
       player.heading = Math.atan2(p.x - player.pos.x, p.z - player.pos.z);
-      npc.ch.playEmote('greet');
+      const openEmote = { acara: 'checkwatch', rektor: 'hm', satpam: 'sigh', perkap: 'salute', dokum: 'snap' }[npc.id] || 'greet';
+      npc.ch.playEmote(openEmote);
     }
     $('dname').textContent = spec.speaker ? spec.speaker.name : npc.name;
     $('drole').textContent = spec.speaker ? spec.speaker.role : npc.role;
@@ -193,6 +246,7 @@
   }
 
   function renderChoices() {
+    const G = KP.Story.G;
     const box = $('dchoices');
     box.innerHTML = '';
     dlg.choices.forEach((c, i) => {
@@ -200,15 +254,13 @@
       b.className = 'choice';
       const main = document.createElement('span');
       main.className = 'choice-main';
-      if (c.tag) {
-        const t = document.createElement('b');
-        t.className = c.tag;
-        t.textContent = TAGS[c.tag];
-        main.appendChild(t);
-      }
-      main.appendChild(document.createTextNode((i + 1) + '. ' + c.text));
+      const num = document.createElement('b');
+      num.className = 'choice-num';
+      num.textContent = String(i + 1);
+      main.appendChild(num);
+      main.appendChild(document.createTextNode(c.text));
       b.appendChild(main);
-      if (c.hint) {
+      if (c.hint && G.showHints) {
         const h = document.createElement('span');
         h.className = 'hint';
         h.textContent = c.hint;
@@ -399,11 +451,16 @@
       R(3.9, -5.5, 8.5, -4.5, '#a03030');
       R(11, 1.6, 14, 4.4, G.step === 'evakuasi' ? '#d4a017' : '#3a416b');
     } else {
-      R(-10, -15, 10, 4, '#0b0e1e', '(void)');
+      mm.fillStyle = '#0e1326';
+      mm.fillRect(X(-10), Z(-15), 20 * S, 19 * S);
+      mm.strokeStyle = 'rgba(255,255,255,0.22)'; mm.lineWidth = 1.5;
+      mm.strokeRect(X(-10), Z(-15), 20 * S, 19 * S);
+      mm.fillStyle = '#8d96b8'; mm.font = 'bold 12px sans-serif'; mm.textAlign = 'center'; mm.textBaseline = 'middle';
+      mm.fillText('VOID AULA', X(0), Z(-5.5));
       R(16.5, -6, 20, 6, '#8791a0', '▼');
       R(-7, 8.5, 7, 15, '#2f6f72', 'KONTROL');
-      R(-20, -15, -10, -4, '#6a3052', 'KADIV');
-      if (meteorRock.visible) R(11.7, -12.8, 14.3, -10.2, '#ff6a00', '🔥');
+      R(-20, -15, -10, -4, '#6a3052', 'SEKRE');
+      if (meteorRock.visible) R(11.7, -12.8, 14.3, -10.2, '#ff6a00', 'API');
       if (!G.doorOpen && G.horror) R(-1.2, 8.2, 1.2, 8.8, '#ff3333');
     }
     mm.strokeStyle = '#cfd6ff'; mm.lineWidth = 3; mm.strokeRect(X(-20), Z(-15), 40 * S, 30 * S);
@@ -446,9 +503,9 @@
     const btn = $('btnCamMode');
     if (btn) {
       const labels = {
-        lock: '🔒 Lock View [C]',
-        orbit: '🔄 Free Orbit [C]',
-        fps: '👁 FPS [V]'
+        lock: 'Kamera: Lock [C]',
+        orbit: 'Kamera: Orbit [C]',
+        fps: 'Kamera: FPS [V]'
       };
       btn.textContent = labels[G.camMode] || labels.lock;
       btn.classList.toggle('active', G.camMode === 'lock');
@@ -460,8 +517,13 @@
 
   function syncMuteUI() {
     const muted = KP.Audio.isMuted();
-    if ($('btnMute')) $('btnMute').textContent = muted ? '🔇 [M]' : '🔊 [M]';
-    if ($('btnPauseMute')) $('btnPauseMute').textContent = muted ? '🔇 Suara: Mati' : '🔊 Suara: Nyala';
+    if ($('btnMute')) $('btnMute').textContent = muted ? 'Suara: Mati [M]' : 'Suara: Nyala [M]';
+    if ($('btnPauseMute')) $('btnPauseMute').textContent = muted ? 'Suara: Mati' : 'Suara: Nyala';
+  }
+
+  function syncHintsUI() {
+    const on = !!KP.Story.G.showHints;
+    if ($('btnPauseHints')) $('btnPauseHints').textContent = on ? 'Hint Angka Dialog: Tampil' : 'Hint Angka Dialog: Sembunyi';
   }
 
   function togglePause(force) {
@@ -476,17 +538,18 @@
       if (document.pointerLockElement) document.exitPointerLock();
       syncCamModeUI();
       syncMuteUI();
+      syncHintsUI();
       anim({ targets: document.querySelector('.pause-card'), scale: [0.92, 1], opacity: [0, 1], duration: 240, easing: 'easeOutBack' });
     }
   }
 
-  /* ---------- Modeler Studio UI ---------- */
+  /* ---------- Ruang Rias & Katalog Panitia ---------- */
   function buildStudioUI() {
     const { PRESETS, Studio } = KP.Modeler;
     const styles = [
-      ['organic', '✨ Organic Smooth'],
-      ['lowpoly', '💎 Low-Poly'],
-      ['blocky', '🧱 Blocky']
+      ['organic', 'Halus (Organik)'],
+      ['lowpoly', 'Low-Poly'],
+      ['blocky', 'Kotak (Blocky)']
     ];
     const sBox = $('studioStyles');
     if (sBox) {
@@ -521,8 +584,8 @@
     });
 
     const exprs = [
-      ['happy', '😄 Happy'], ['panic', '😱 Panic'], ['shock', '😲 Shock'],
-      ['angry', '😠 Angry'], ['smug', '😏 Smug'], ['dizzy', '😵 Dizzy'], ['horror', '👁 Horror']
+      ['happy', 'Senang'], ['panic', 'Panik'], ['shock', 'Kaget'],
+      ['angry', 'Kesal'], ['smug', 'Santai'], ['dizzy', 'Pusing'], ['horror', 'Horor']
     ];
     const eBox = $('studioExprs');
     eBox.innerHTML = '';
@@ -540,15 +603,16 @@
     });
 
     const anims = [
-      ['idle', '🧍 Idle'], ['walk', '🚶 Walk'], ['run', '🏃 Run'],
-      ['panic', '🙌 Panic'], ['cheer', '🎉 Cheer'], ['possessed', '👻 Possessed'],
-      ['greet', '✨ Greet (Anime)'], ['attack', '📣 Sonic Blast'], ['jumpPop', '🦘 Jump Pop'], ['coffee', '☕ Coffee Boost'], ['spin', '🌀 Spin 360°']
+      ['idle', 'Diam'], ['walk', 'Jalan'], ['run', 'Lari'],
+      ['panic', 'Panik'], ['cheer', 'Sorak'], ['possessed', 'Kesurupan'],
+      ['greet', 'Sapa Ramah'], ['attack', 'Teriak Toa'], ['jumpPop', 'Loncat Sigap'], ['coffee', 'Tenggak Kopi'], ['spin', 'Putar 360°'],
+      ['checkwatch', 'Cek Jam'], ['snap', 'Jepret Foto'], ['hm', 'Hm… Mikir'], ['salute', 'Siap SOP'], ['neckrub', 'Pijat Leher']
     ];
     const aBox = $('studioAnims');
     aBox.innerHTML = '';
     anims.forEach(([id, label]) => {
       const b = document.createElement('button');
-      const isEmote = ['greet', 'attack', 'jumpPop', 'coffee', 'spin'].includes(id);
+      const isEmote = ['greet', 'attack', 'jumpPop', 'coffee', 'spin', 'checkwatch', 'snap', 'hm', 'salute', 'neckrub'].includes(id);
       b.className = 'chip' + (isEmote ? ' anime-chip' : '');
       b.textContent = label;
       b.dataset.anim = id;
@@ -561,8 +625,8 @@
     });
 
     const toggles = [
-      ['glasses', '👓 Kacamata'], ['headset', '🎧 Headset'], ['lanyard', '🪪 Lanyard'],
-      ['prop', '🎒 Prop Jabatan'], ['ghost', '👻 Mode Hantu'], ['autoRotate', '🔄 Auto Putar']
+      ['glasses', 'Kacamata'], ['headset', 'Headset'], ['lanyard', 'Lanyard'],
+      ['prop', 'Atribut Jabatan'], ['ghost', 'Mode Horor'], ['autoRotate', 'Putar Otomatis']
     ];
     const tBox = $('studioToggles');
     tBox.innerHTML = '';
@@ -766,15 +830,28 @@
       KP.Audio.init();
       const muted = KP.Audio.toggle();
       syncMuteUI();
-      toast(muted ? '🔇 Suara dimatikan' : '🔊 Suara dinyalakan');
+      toast(muted ? 'Suara dimatikan' : 'Suara dinyalakan');
     });
+    if ($('btnKeys')) {
+      $('btnKeys').addEventListener('click', () => {
+        KP.Audio.init(); KP.Audio.click();
+        toggleKeys();
+      });
+    }
 
     $('btnResume').addEventListener('click', () => { KP.Audio.click(); togglePause(false); });
     $('btnPauseMute').addEventListener('click', () => {
       const muted = KP.Audio.toggle();
       syncMuteUI();
-      toast(muted ? '🔇 Suara dimatikan' : '🔊 Suara dinyalakan');
+      toast(muted ? 'Suara dimatikan' : 'Suara dinyalakan');
     });
+    if ($('btnPauseHints')) {
+      $('btnPauseHints').addEventListener('click', () => {
+        KP.Audio.click();
+        KP.Story.G.showHints = !KP.Story.G.showHints;
+        syncHintsUI();
+      });
+    }
     $('btnPauseStudio').addEventListener('click', () => { KP.Audio.click(); openStudio('play'); });
     $('btnPauseRestart').addEventListener('click', () => {
       KP.Audio.click();
@@ -805,6 +882,14 @@
       closeStudio();
     });
 
+    function toggleKeys(force) {
+      const box = $('keys'), btn = $('btnKeys');
+      if (!box) return;
+      const show = typeof force === 'boolean' ? force : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !show);
+      if (btn) btn.classList.toggle('active', show);
+    }
+
     Object.assign(UI, {
       targetMarker, dropRing, droppedBoxes,
       currentInteract: null,
@@ -813,7 +898,7 @@
       toast, banner, showStatDeltas,
       openDialog, finishTyping, updateDialog, chooseOption, closeDialog,
       drawMinimap, updateHUD,
-      syncCamModeUI, syncMuteUI, togglePause,
+      syncCamModeUI, syncMuteUI, togglePause, toggleKeys,
       openStudio, closeStudio
     });
   }

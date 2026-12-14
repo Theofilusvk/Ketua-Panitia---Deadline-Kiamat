@@ -39,7 +39,7 @@
     c.mode = 'idle';
     KP.NPCs.key.dodi.freed = true;
     KP.Audio.good();
-    c.playEmote('jumpPop');
+    c.playEmote('neckrub');
   }
 
   function startMeteor() {
@@ -306,10 +306,10 @@
     }
     KP.UI.openDialog({
       who: 'konsumsi',
-      speaker: { name: 'Suara Hatimu', role: 'Kewarasan habis' },
+      speaker: { name: 'Suara Hatimu', role: 'Kewarasan menipis' },
       text: second
-        ? 'Sudah cukup. Kakimu bergerak sendiri menuju lampu hijau bertuliskan EXIT. Tidak ada yang bisa menghentikanmu sekarang.'
-        : 'Telingamu berdenging. Semua orang memanggil “KETUAAA” bersamaan. Pintu darurat di Lantai 1 terlihat sangat… sangat indah.',
+        ? 'Sudah cukup. Kepalamu penuh suara rapat dan keluhan peserta. Kakimu melangkah sendiri ke lampu hijau PINTU DARURAT.'
+        : 'Telingamu berdenging. Semua grup HT memanggil “KETUAAA” bersamaan. Oke… oke… tarik napas. Pintu darurat di Lantai 1 mulai terlihat menggoda.',
       choices
     });
   }
@@ -319,7 +319,7 @@
     const G = KP.Story.G, W = KP.World, Sound = KP.Audio;
     if (G.step === 'pintu') {
       Sound.bad();
-      KP.UI.toast('🔒 Terkunci! Dari dalam terdengar: “Minta kunci ke Pak Darto… Lantai 1…”');
+      KP.UI.toast('Terkunci! Dari dalam terdengar: “Minta kunci ke Pak Darto di Lantai 1…”');
       setStep('satpam');
       bumpClock(20);
     } else if (G.step === 'buka') {
@@ -327,39 +327,83 @@
       W.doorCollider.on = false;
       Sound.pickup();
       Sound.scare();
-      KP.UI.toast('🔓 Pintu terbuka dengan derit panjang…');
+      KP.UI.toast('Pintu Ruang Kontrol terbuka dengan derit panjang…');
       setStep('operator2');
       bumpClock(15);
     } else {
-      KP.UI.toast(G.step === 'dodi' ? '🔑 Kunci ada, tapi Dodi menjerit tiap kamu mendekati lubang kunci. Tenangkan dia dulu.' : '🔒 Masih terkunci.');
+      KP.UI.toast(G.step === 'dodi' ? 'Kunci sudah ada, tapi Dodi masih menghalangi lorong Lantai 3.' : 'Masih terkunci.');
     }
   }
 
   function smallTalk(n) {
     const G = KP.Story.G, { key, player } = KP.NPCs, { AMBIENT } = KP.Story;
     const lines = {
-      konsumsi: 'Kalau ada yang nanya risol, bilang habis.',
-      satpam: 'Saya jaga gedung ini 20 tahun. Yang saya jaga belum tentu manusia.',
-      mc: 'Cek… satu… dua… aku masih hidup.',
-      rektor: 'Saya tunggu penutupannya, Ketua.',
-      acara: 'Rundown versi 28 sedang loading…',
-      perkap: 'Siapa yang pinjam lakban dan tidak balikin?!',
-      operator: 'Jangan sentuh fader-ku.',
-      dodi: key.dodi.freed ? 'Leherku pegel banget. Aku tadi ngapain?' : 'Dekorasinya udah miring belum, Ketua?',
-      dokum: 'Senyum, Ketua! …yah, muka stresnya lebih estetik.',
-      regis: 'Tanda tangan dulu ya, Kak. Walaupun Kakak ketuanya.'
+      konsumsi: [
+        'KETUA!! Kalau ada yang tanya risol mayo, bilang masih di perjalanan ya!',
+        'KETUA!! Ini 400 porsi kucek ulang lagi, jangan sampai kurang satu dus!'
+      ],
+      satpam: [
+        '*Hela napas panjang…* Saya jaga gedung ini dua puluh tahun, Mas. Yang saya jaga belum tentu semuanya mahasiswa.',
+        '*Hela napas panjang…* Pelan-pelan di tangga, Mas. Lampu lorong kadang kedip sendiri.'
+      ],
+      mc: [
+        'Cek… satu… dua… suaraku masih ada kan, Ketua?',
+        'Cek… satu… dua… jangan tinggalin aku sendirian di depan sini.'
+      ],
+      rektor: [
+        'Hm. Saya perhatikan waktunya dari sini, Ketua. Pastikan sesuai jadwal.',
+        'Hm. Usahakan tamu undangan tidak pulang membawa cerita buruk.'
+      ],
+      acara: [
+        'Rundown versi dua puluh tujuh masih aman… eh, bentar, ini menit ke berapa?!',
+        'Kalau ada yang molor dua menit aja, kita susun ulang segmen penutupan!'
+      ],
+      perkap: [
+        'Semua barang panitia itu aset, Ketua! Lakban satu rol aja ada notanya!',
+        'Laporan situasi: kabel aman, stok K3 aman—tolong jangan injak terminal listrik!'
+      ],
+      operator: [
+        '…Fader jangan disentuh siapa-siapa ya, Ketua. Aku lagi jaga level.',
+        '…Mau kuputar lagu transisi apa lagi nanti?'
+      ],
+      dodi: key.dodi.freed
+        ? ['Aduh, leherku pegal banget… aku tadi beneran berdiri di situ ya, Ketua?']
+        : ['Dekorasinya udah lurus belum, Ketua? Tadi kucek pakai waterpass manual.'],
+      dokum: [
+        'Senyum, Ketua! …tahan sebentar—muka capekmu estetik banget buat aftermovie!',
+        'Senyum! Nah, sudut cahaya dari jendela pas banget buat feed IG!'
+      ],
+      regis: [
+        'Tanda tangan daftar hadir dulu ya, Kak. Aturannya berlaku untuk ketua panitia juga.',
+        'Semua peserta wajib isi absen di meja ini sebelum masuk aula, Kak.'
+      ]
     };
-    const text = (G.horror && n.ch.ghost)
-      ? '…kenapa kamu bisa melihatku…?'
-      : (G.phase === 3 || !n.id ? pick(AMBIENT[G.phase]) : (lines[n.id] || pick(AMBIENT[G.phase])));
-    KP.UI.toast(`💬 ${n.name}: “${text}”`);
+    const sigEmote = {
+      acara: 'checkwatch',
+      dokum: 'snap',
+      rektor: 'hm',
+      satpam: 'sigh',
+      perkap: 'salute',
+      dodi: key.dodi.freed ? 'neckrub' : 'greet'
+    };
+    let text;
+    if (G.horror && n.ch.ghost) {
+      text = '…kenapa kamu bisa melihatku…?';
+    } else if (n.id && G.phase !== 3 && lines[n.id]) {
+      text = pick(lines[n.id]);
+    } else if (n.id === 'satpam' || n.id === 'rektor' || (n.id === 'dodi' && key.dodi.freed)) {
+      text = pick(lines[n.id]);
+    } else {
+      text = pick(AMBIENT[G.phase]);
+    }
+    KP.UI.toast(`${n.name}: “${text}”`);
     KP.Audio.blip();
     if (G.horror && n.ch.ghost) {
       KP.Audio.scare();
       G.sanity = clamp(G.sanity - 2, 0, 100);
       player.ch.playEmote('shock');
     } else {
-      n.ch.playEmote('greet');
+      n.ch.playEmote((n.id && sigEmote[n.id]) || 'greet');
     }
     const p = n.ch.group.position;
     if (n.kind !== 'seated') n.ch.group.rotation.y = Math.atan2(player.pos.x - p.x, player.pos.z - p.z);
@@ -494,14 +538,14 @@
     }
 
     list.push({
-      pos: EXIT_POS, r: 2.2, pri: 4, label: 'Pintu darurat 🚪',
+      pos: EXIT_POS, r: 2.2, pri: 4, label: 'Pintu darurat',
       use: () => KP.UI.openDialog({
         who: 'konsumsi',
-        speaker: { name: 'Pintu Darurat', role: 'Godaan terbesar' },
-        text: 'Di balik pintu ini ada udara segar, bandara, dan hidup tanpa grup panitia. Kalau kamu keluar sekarang, tidak ada jalan kembali.',
+        speaker: { name: 'Pintu Darurat', role: 'Jalan keluar paling cepat' },
+        text: 'Di balik pintu ini ada udara malam, stasiun kereta, dan grup chat yang bisa kamu bisukan selamanya. Kalau keluar sekarang, kepanitiaan selesai tanpa namamu.',
         choices: [
-          { tag: 'pro', text: 'Tidak. Aku ketuanya. Kembali bertugas.', action: () => {} },
-          { tag: 'nekat', text: 'Kabur ke luar negeri. Selamat tinggal, kepanitiaan.', action: () => endGame('D') }
+          { tag: 'pro', text: 'Tahan dulu. Aku ketuanya, balik ke aula.', action: () => {} },
+          { tag: 'nekat', text: 'Dorong pintu dan pulang jauh dari kampus.', action: () => endGame('D') }
         ]
       })
     });
@@ -787,6 +831,7 @@
     $('banner').classList.remove('show');
     $('prompt').classList.add('hidden');
     $('pauseMenu').classList.add('hidden');
+    if (KP.UI.toggleKeys) KP.UI.toggleKeys(false);
     if ($('vehicleHud')) $('vehicleHud').classList.add('hidden');
     if (KP.Vehicles) KP.Vehicles.reset();
     if (KP.Combat) KP.Combat.reset();
@@ -804,7 +849,7 @@
     KP.UI.syncMuteUI();
     if (document.activeElement) document.activeElement.blur();
     setStep('konsumsi');
-    KP.UI.banner('08.00 — CAMPUS GRAND FEST', 'Kamu Ketua Panitianya. Semoga beruntung.', 3.5);
+    KP.UI.banner('08.00 WIB — CAMPUS GRAND FEST', 'Oke… oke… acaranya harus jalan sampai jam 5 sore.', 3.5);
   }
 
   let fpsAcc = 0, fpsN = 0, quality = 2;

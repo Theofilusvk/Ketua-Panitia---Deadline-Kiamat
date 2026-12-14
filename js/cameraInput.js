@@ -334,6 +334,7 @@
       if (e.code === 'KeyE') KP.Main.interact();
       if (e.code === 'Space' || e.code === 'KeyJ') KP.Combat.playerAttack();
       if (e.code === 'KeyC') { KP.Audio.click(); cycleCamMode(); }
+      if (e.code === 'KeyH') { KP.Audio.click(); KP.UI.toggleKeys(); }
       if (e.code === 'KeyV') {
         KP.Audio.click();
         setCamMode(G.camMode === 'fps' ? 'lock' : 'fps');

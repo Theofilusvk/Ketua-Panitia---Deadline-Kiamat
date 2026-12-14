@@ -44,15 +44,15 @@
     }
 
     const key = {};
-    key.konsumsi = makeNPC({ id: 'konsumsi', name: 'Sinta', role: 'Kadiv Konsumsi', pos: [11, 0, 2.5], face: -Math.PI / 2, style: 'hijab', hijab: 0xf28f3b, shirt: 0x2d3a66, lanyard: 0xff8800, prop: 'apron', expr: 'panic' });
-    key.satpam = makeNPC({ id: 'satpam', name: 'Pak Darto', role: 'Satpam Gedung', pos: [-3.8, 0, 11.5], face: Math.PI * 0.65, style: 'cap', capColor: 0x111a33, shirt: 0x1d2a52, pants: 0x101828, mustache: true, glasses: false, expr: 'neutral' });
+    key.konsumsi = makeNPC({ id: 'konsumsi', name: 'Sinta', role: 'Kadiv Konsumsi', pos: [11, 0, 2.5], face: -Math.PI / 2, style: 'hijab', hijab: 0xf28f3b, shirt: 0x2d3a66, lanyard: 0xff8800, prop: 'apron', tired: true, expr: 'panic' });
+    key.satpam = makeNPC({ id: 'satpam', name: 'Pak Darto', role: 'Satpam Gedung', pos: [-3.8, 0, 11.5], face: Math.PI * 0.65, style: 'cap', capColor: 0x111a33, shirt: 0x1d2a52, pants: 0x101828, mustache: true, mature: true, grayHair: true, glasses: false, blush: false, idleStyle: 'guard', expr: 'neutral' });
     key.mc = makeNPC({ id: 'mc', name: 'Kevin', role: 'MC (Demam Panggung)', pos: [3, SY, -10.4], face: 0, style: 'short', shirt: 0xb5179e, pants: 0x111111, lanyard: 0x38e8ff, prop: 'mic', expr: 'panic' });
-    key.rektor = makeNPC({ id: 'rektor', name: 'Prof. Bambang', role: 'Rektor / Tamu VIP', pos: [2.2, FH, -5.6], face: 0.2, style: 'bald', skin: 0xd49a6a, shirt: 0x20232b, pants: 0x15161c, mustache: true, glasses: true, blush: false, prop: 'blazer', expr: 'neutral', scale: 1.08 });
-    key.acara = makeNPC({ id: 'acara', name: 'Dimas', role: 'Kadiv Acara', pos: [-13, F3, -7], face: 0.35, style: 'short', shirt: 0xd62828, glasses: true, lanyard: 0xffd23f, prop: 'clipboard', expr: 'panic' });
-    key.perkap = makeNPC({ id: 'perkap', name: 'Bagas', role: 'Kadiv Perkap', pos: [12.5, F3, -1.5], face: -0.8, style: 'cap', capColor: 0xf5c518, shirt: 0x386641, lanyard: 0xff3b3b, prop: 'wrench', expr: 'neutral', scale: 1.05 });
-    key.operator = makeNPC({ id: 'operator', name: 'Mbak Ayu', role: 'Operator Sound & Lighting', pos: [1.4, F3, 10.2], face: Math.PI, style: 'bun', shirt: 0x222222, headset: true, lanyard: 0x5df28a, expr: 'smug' });
-    key.dodi = makeNPC({ id: 'dodi', name: 'Dodi', role: 'Staf Dekorasi', pos: [-13.5, F3, 5.8], face: 2.1, style: 'short', shirt: 0xcfd8dc, lanyard: 0xffd23f, expr: 'happy' });
-    key.dokum = makeNPC({ id: 'dokum', name: 'Fira', role: 'Dokumentasi', pos: [-10.5, FH, 7], face: 2.4, style: 'long', shirt: 0x111111, lanyard: 0x38e8ff, prop: 'camera' });
+    key.rektor = makeNPC({ id: 'rektor', name: 'Prof. Bambang', role: 'Rektor / Tamu VIP', pos: [2.2, FH, -5.6], face: 0.2, style: 'bald', skin: 0xd49a6a, shirt: 0x20232b, pants: 0x15161c, mustache: true, glasses: true, mature: true, grayHair: true, blush: false, prop: 'blazer', idleStyle: 'rektor', expr: 'neutral', scale: 1.08 });
+    key.acara = makeNPC({ id: 'acara', name: 'Dimas', role: 'Kadiv Acara', pos: [-13, F3, -7], face: 0.35, style: 'short', shirt: 0xd62828, glasses: true, tired: true, lanyard: 0xffd23f, prop: 'clipboard', idleStyle: 'watch', expr: 'panic' });
+    key.perkap = makeNPC({ id: 'perkap', name: 'Bagas', role: 'Kadiv Perkap', pos: [12.5, F3, -1.5], face: -0.8, style: 'cap', capColor: 0xf5c518, shirt: 0x386641, lanyard: 0xff3b3b, prop: 'wrench', idleStyle: 'inspect', expr: 'neutral', scale: 1.05 });
+    key.operator = makeNPC({ id: 'operator', name: 'Mbak Ayu', role: 'Operator Sound & Lighting', pos: [1.4, F3, 10.2], face: Math.PI, style: 'bun', shirt: 0x222222, headset: true, tired: true, lanyard: 0x5df28a, idleStyle: 'dj', expr: 'smug' });
+    key.dodi = makeNPC({ id: 'dodi', name: 'Dodi', role: 'Staf Dekorasi', pos: [-13.5, F3, 5.8], face: 2.1, style: 'short', shirt: 0xcfd8dc, tired: true, lanyard: 0xffd23f, expr: 'happy' });
+    key.dokum = makeNPC({ id: 'dokum', name: 'Fira', role: 'Dokumentasi', pos: [-10.5, FH, 7], face: 2.4, style: 'long', shirt: 0x111111, lanyard: 0x38e8ff, prop: 'camera', idleStyle: 'camera' });
     key.regis = makeNPC({ id: 'regis', name: 'Melati', role: 'Meja Registrasi', pos: [6, 0, 9.8], face: 0, style: 'long', shirt: 0x2d5fd0, lanyard: 0xffd23f });
 
     [0, 1, 3, 4, 7, 8, 11, 12, 15, 17, 19, 22, 24, 26, 29, 31, 33, 36, 38, 41, 44, 47, 50, 52, 55, 58].forEach(i => {
@@ -104,7 +104,7 @@
     npcs.forEach(resetNPC);
 
     const player = {
-      ch: new Character({ style: 'short', hair: 0x1b1411, skin: 0xe8b184, shirt: 0xffb703, pants: 0x1d3557, lanyard: 0xff0054, prop: 'ketua', blush: true, expr: 'happy' }),
+      ch: new Character({ style: 'short', hair: 0x1b1411, skin: 0xe8b184, shirt: 0xffb703, pants: 0x1d3557, lanyard: 0xff0054, prop: 'ketua', tired: true, blush: false, expr: 'happy' }),
       pos: V3(0, 0, 12),
       heading: Math.PI,
       fps: false,

@@ -316,32 +316,33 @@
     C(MAT.metal, 35, 1.3, 8.1, 0.16, 2.6, { floor: 0 });
     C(MAT.metal, 39, 1.3, 8.1, 0.16, 2.6, { floor: 0 });
 
-    // Layer 3 (top = -0.012): Outdoor Taman & Food Truck Zone ("KATERING CADANGAN") at x: -50..-24, z: 8..22
+    // Layer 3 (top = -0.012): Tenda Katering & Gerobak Warung ("TENDA KATERING DARURAT") at x: -50..-24, z: 8..22
     B(grassPatchMat, -37, -0.052, 15, 24, 0.08, 14, outO);
-    // Sculpted Food Truck
     const ftX = -38, ftZ = 15;
-    solid(M(0xf59f00), ftX, 1.35, ftZ, 5.4, 2.2, 2.4, { floor: 0 });
-    const ftCab = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.15, 1.8, 12), M(0xffd23f));
-    ftCab.rotation.z = Math.PI / 2;
-    ftCab.position.set(ftX + 3.1, 1.05, ftZ);
-    scene.add(ftCab);
-    collide(ftX + 2.2, ftX + 4.0, ftZ - 1.1, ftZ + 1.1, 0, 2.2);
-    for (const wx of [-1.7, 2.3]) for (const wz of [-1.15, 1.15]) {
-      const wMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.3, 14), MAT.dark);
-      wMesh.rotation.x = Math.PI / 2;
-      wMesh.position.set(ftX + wx, 0.46, ftZ + wz);
-      scene.add(wMesh);
+    // Tenda Sarnafil & Meja Katering Panitia
+    for (const [tx, tz] of [[-2.6, -1.1], [2.6, -1.1], [-2.6, 1.1], [2.6, 1.1]]) {
+      C(MAT.metal, ftX + tx, 1.5, ftZ + tz, 0.1, 3.0, { floor: 0 });
     }
-    sign(textTexture([['KATERING CADANGAN', 52, '#ffd23f'], ['Cadangan Mi & Nasi Kotak', 30]], { w: 512, h: 150, bg: '#8a0f3c' }), ftX, 2.0, ftZ + 1.22, 4.6, 1.2);
-    // Picnic tables in Taman
+    const canopyMesh = new THREE.Mesh(new THREE.ConeGeometry(3.8, 1.15, 4), M(0x1d4ed8));
+    canopyMesh.rotation.y = Math.PI / 4;
+    canopyMesh.position.set(ftX, 3.45, ftZ);
+    canopyMesh.castShadow = true;
+    scene.add(canopyMesh);
+    solid(M(0xd97706), ftX - 0.6, 0.55, ftZ, 4.2, 1.1, 2.0, { floor: 0 });
+    B(MAT.box, ftX - 1.5, 1.4, ftZ - 0.3, 0.85, 0.6, 0.75, { floor: 0 });
+    B(MAT.box, ftX - 0.4, 1.4, ftZ + 0.2, 0.85, 0.6, 0.75, { floor: 0 });
+    // Gerobak Warung Kopi & Mi di samping tenda
+    solid(M(0x7c4a21), ftX + 2.8, 1.05, ftZ, 1.6, 1.7, 2.0, { floor: 0 });
+    sign(textTexture([['TENDA KATERING', 56, '#ffd23f'], ['Cadangan Nasi Kotak & Mi', 30]], { w: 512, h: 150, bg: '#8a0f3c' }), ftX, 2.45, ftZ + 1.25, 4.6, 1.1);
+    // Meja makan taman
     for (const tz of [10.5, 19.5]) table(-28, 0, tz, 3.0, 1.1, MAT.wood);
 
-    // Campus Main Gate ("GERBANG KAMPUS UNJ") at (0, 0, 68)
+    // Campus Main Gate ("GERBANG KAMPUS UBN") at (0, 0, 68)
     solid(M(0x28326b), -7.2, 3.0, 68, 1.8, 6.0, 1.8, { floor: 0 });
     solid(M(0x28326b), 7.2, 3.0, 68, 1.8, 6.0, 1.8, { floor: 0 });
     B(M(0x1c2452), 0, 5.6, 68, 16.5, 1.5, 1.6, { floor: 0 });
-    sign(textTexture([['GERBANG KAMPUS UNJ', 54, '#ffd23f'], ['AREA FESTIVAL TERBUKA', 32]], { w: 768, h: 150, bg: '#1c2452' }), 0, 5.6, 67.15, 13, 1.3, Math.PI);
-    sign(textTexture([['GERBANG KAMPUS UNJ', 54, '#ffd23f'], ['SELAMAT DATANG', 32]], { w: 768, h: 150, bg: '#1c2452' }), 0, 5.6, 68.85, 13, 1.3, 0);
+    sign(textTexture([['GERBANG KAMPUS UBN', 54, '#ffd23f'], ['AREA FESTIVAL MAHASISWA', 32]], { w: 768, h: 150, bg: '#1c2452' }), 0, 5.6, 67.15, 13, 1.3, Math.PI);
+    sign(textTexture([['GERBANG KAMPUS UBN', 54, '#ffd23f'], ['SELAMAT DATANG', 32]], { w: 768, h: 150, bg: '#1c2452' }), 0, 5.6, 68.85, 13, 1.3, 0);
 
     // Campus Perimeter Hedges & Colliders
     const hedgeMat = M(0x2a6e39);
@@ -401,8 +402,8 @@
     medkit(-13, FH, 4);
     medkit(-26, 0, 22);
 
-    sign(textTexture([['UNIVERSITAS NUSANTARA JAYA', 50, '#ffd23f'], ['GEDUNG SERBAGUNA', 34]], { w: 1024, h: 160, bg: '#1c2452' }), 0, 14.1, 15.62, 15, 2.35);
-    sign(textTexture([['★ CAMPUS GRAND FEST ★', 70, '#fff'], ['08.00 – 17.00 WIB', 42, '#ffd23f']], { w: 1024, h: 220, bg: '#c2255c', bg2: '#5f3dc4', deco: true }), 0, 7.6, 15.63, 14, 3);
+    sign(textTexture([['UNIVERSITAS BAKTI NUSANTARA', 46, '#ffd23f'], ['GEDUNG SERBAGUNA', 34]], { w: 1024, h: 160, bg: '#1c2452' }), 0, 14.1, 15.62, 15, 2.35);
+    sign(textTexture([['★ CAMPUS GRAND FEST ★', 68, '#fff'], ['08.00 – 17.00 WIB · AULA UBN', 38, '#ffd23f']], { w: 1024, h: 220, bg: '#9f1239', bg2: '#312e81', deco: true }), 0, 7.6, 15.63, 14, 3);
 
     // Front glass doors open automatically so indoor <-> outdoor transition is seamless
     const doors = [-1, 1].map(s => {
@@ -521,29 +522,34 @@
     sign(textTexture([['REGISTRASI', 76, '#fff'], ['Antre ya, Kak!', 36, '#ffd23f']], { w: 512, h: 180, bg: '#2d5fd0' }), 7, 0.55, 11.57, 3.4, 0.78);
     chair(6, 0, 9.9, MAT.dark); chair(8, 0, 9.9, MAT.dark);
 
-    [['KOPI BEGADANG', 'Beli 1 Sadar 2', 0x8a5a2b, '#6b3f17'], ['PULSA KILAT', 'Sinyal sampai Kuburan', 0xe23d6d, '#a81e4c'], ['BIMBEL SKRIPSI', 'Bab 1 Gratis', 0x1f9e8f, '#0f6c62']].forEach((s, i) => {
+    [['DANUS RISOL & KOPI', 'Modal Nekat Laba Tipis', 0x8a5a2b, '#6b3f17'], ['MERCH & PHOTOBOOTH', 'Stiker, Pin, Totebag', 0xc2255c, '#8f1d4f'], ['EXPO UKM KAMPUS', 'Daftar Maba Bonus Gorengan', 0x0f766e, '#134e4a']].forEach((s, i) => {
       const x = -8 + i * 8, z = -12.4, m = M(s[2]);
       table(x, 0, z + 1.4, 3.8, 0.8, m);
       for (const dx of [-2, 2]) C(MAT.metal, x + dx, 1.6, z - 0.2, 0.12, 3.2);
       B(m, x, 3.35, z + 0.4, 4.6, 0.18, 2.2);
       for (let k = 0; k < 6; k++) B(k % 2 ? MAT.white : m, x - 1.9 + k * 0.76, 3.12, z + 1.52, 0.76, 0.32, 0.06);
-      sign(textTexture([[s[0], 64], [s[1], 34, '#ffd23f']], { w: 512, h: 256, bg: s[3], deco: true }), x, 2.1, z - 0.2, 3.8, 1.8);
+      sign(textTexture([[s[0], 56], [s[1], 32, '#ffd23f']], { w: 512, h: 256, bg: s[3], deco: true }), x, 2.1, z - 0.2, 3.8, 1.8);
       for (let k = 0; k < 4; k++) C(MAT.white, x - 1.2 + k * 0.8, 1.1, z + 1.4, 0.2, 0.28);
     });
 
     cardStack(13.5, 0, -1.5, 3); cardStack(16.5, 0, 1.5, 4); cardStack(14, 0, 5.5, 2); cardStack(18.4, 0, -3.4, 2);
-    sign(textTexture([['AREA KONSUMSI', 60, '#2b1600'], ['Dilarang Nyomot Risol', 34, '#8a1c1c']], { w: 512, h: 180, bg: '#ffd23f' }), 19.97, 3.6, 1, 4, 1.4, -Math.PI / 2);
+    sign(textTexture([['AREA KONSUMSI', 60, '#2b1600'], ['400 Porsi · Dilarang Nyomot', 30, '#8a1c1c']], { w: 512, h: 180, bg: '#ffd23f' }), 19.97, 3.6, 1, 4, 1.4, -Math.PI / 2);
     table(11, 0, -7, 3, 1, MAT.green);
     for (let i = 0; i < 7; i++) C(M(0xd9922e), 10 + i * 0.33, 1.02, -7 + rand(-0.25, 0.25), 0.28, 0.1);
     for (const p of [[-12, 13.8], [-4.2, 13.8], [4.2, 13.8], [12, 13.8], [-12, -13.8], [19, 13.8], [19, -8], [-12, -1]]) plant(p[0], 0, p[1], 1.1);
     dispenser(-9, 0, 14.4); dispenser(19.2, 0, 8);
-    for (let i = 0; i < 5; i++) poster(i, -19.96, 2.4, 10, Math.PI / 2);
-    poster(0, -13, 2.5, -14.96, 0); poster(2, 5.9, 2.5, 14.96, Math.PI); poster(5, -6, 2.5, 14.96, Math.PI); poster(3, 19.96, 2.4, -11, -Math.PI / 2); poster(4, 19.96, 2.4, 11, -Math.PI / 2);
+    // Pos Jaga Satpam & Pintu Toilet Lama (1998)
+    table(-6.6, 0, 13.6, 2.0, 0.9, MAT.blue);
+    sign(textTexture([['POS SATPAM', 64, '#ffd23f'], ['Jaga Malam & Kunci', 30]], { w: 512, h: 150, bg: '#1d2a52' }), -6.6, 0.52, 13.12, 1.7, 0.56, Math.PI);
+    B(M(0x475569), -19.95, 1.5, -10.5, 0.1, 3.0, 1.8);
+    sign(textTexture([['TOILET LAMA', 54, '#ffd23f'], ['Ditutup Sejak 1998', 32]], { w: 512, h: 150, bg: '#334155' }), -19.86, 2.3, -10.5, 1.7, 0.55, Math.PI / 2);
+    poster(0, -19.96, 2.4, 10, Math.PI / 2); poster(1, -19.96, 2.4, 13, Math.PI / 2);
+    poster(2, -13, 2.5, -14.96, 0); poster(3, 5.9, 2.5, 14.96, Math.PI); poster(5, -6, 2.5, 14.96, Math.PI); poster(4, 19.96, 2.4, -11, -Math.PI / 2); poster(2, 19.96, 2.4, 11, -Math.PI / 2);
     for (const z of [1, -2]) { solid(MAT.purple, -6.4, 0.32, z, 2.6, 0.5, 0.9); B(MAT.purple, -6.4, 0.85, z + 0.4, 2.6, 0.7, 0.2); }
     sign(textTexture([['SELAMAT DATANG', 70, '#ffd23f'], ['PESERTA CAMPUS GRAND FEST', 38]], { w: 768, h: 180, bg: '#5f3dc4', bg2: '#c2255c' }), 0, 3.9, 14.97, 5.6, 1.3, Math.PI);
     const EXIT_POS = V3(15.5, 0, -14.2);
     B(MAT.green, 15.5, 1.6, -14.96, 2.2, 3.2, 0.12); B(MAT.metal, 15.5, 1.5, -14.86, 1.7, 0.14, 0.12);
-    sign(textTexture([['🚪 EXIT DARURAT', 58]], { w: 512, h: 130, bg: '#0d8a3f' }), 15.5, 3.7, -14.9, 2.8, 0.72);
+    sign(textTexture([['PINTU DARURAT', 58]], { w: 512, h: 130, bg: '#0d8a3f' }), 15.5, 3.7, -14.9, 2.8, 0.72);
 
     /* Floor 2 */
     const SY = FH + 0.8;
@@ -620,8 +626,10 @@
     dispenser(8, FH, 14.4); dispenser(-13, FH, -9);
     [0, 1, 2, 3].forEach((p, i) => poster(p, -9 + i * 6, FH + 2.4, 14.96, Math.PI));
     poster(4, -19.96, FH + 2.4, -9, Math.PI / 2); poster(5, -19.96, FH + 2.4, 11.5, Math.PI / 2); poster(1, 19.96, FH + 2.4, -10, -Math.PI / 2);
-    sign(textTexture([['MAIN AUDITORIUM', 64, '#ffd23f']], { w: 512, h: 110 }), -12, FH + 3.6, -14.96, 4.4, 0.95);
+    sign(textTexture([['AULA UTAMA', 64, '#ffd23f']], { w: 512, h: 110 }), -12, FH + 3.6, -14.96, 4.4, 0.95);
     sign(textTexture([['HARAP TENANG', 60]], { w: 512, h: 110, bg: '#0f6c62' }), 12, FH + 3.6, -14.96, 4, 0.86);
+    B(M(0x475569), 19.95, FH + 1.5, -13.2, 0.1, 3.0, 1.6);
+    sign(textTexture([['TOILET LANTAI 2', 52, '#ffd23f']], { w: 512, h: 110, bg: '#1e293b' }), 19.86, FH + 2.3, -13.2, 1.5, 0.45, -Math.PI / 2);
     cardStack(-12, FH, 12.5, 2);
 
     /* Floor 3 */
@@ -673,17 +681,17 @@
       for (let i = 0; i < 7; i++) B(i % 2 ? MAT.green : MAT.sky, x, F3 + 0.4 + i * 0.28, 13.73, 1.0, 0.07, 0.03, { cast: false });
     }
     for (let i = 0; i < 8; i++) B(MAT.dark, rand(-5, 5), F3 + 0.025, rand(9.4, 13.5), rand(1, 2.4), 0.04, 0.06, { ry: rand(0, 3), cast: false });
-    sign(textTexture([['ON AIR', 90]], { w: 320, h: 140, bg: '#b51224' }), 4.4, F3 + 3.9, 8.32, 1.6, 0.7, Math.PI);
+    sign(textTexture([['LIVE · KONTROL', 68]], { w: 360, h: 140, bg: '#b51224' }), 4.4, F3 + 3.9, 8.32, 1.7, 0.7, Math.PI);
 
     solid(MAT.wall3, -18, F3 + 2.4, -4, 4, 4.8, 0.3, w3);
     solid(MAT.wall3, -11, F3 + 2.4, -4, 2, 4.8, 0.3, w3);
     B(MAT.wall3, -14, F3 + 4.1, -4, 4, 1.4, 0.3, w3);
-    sign(textTexture([['RUANG KADIV', 60, '#ffd23f'], ['Zona Rawan Panik', 34]], { w: 512, h: 150, bg: '#8a1c4a' }), -14, F3 + 3.9, -3.82, 2.8, 0.82);
+    sign(textTexture([['SEKRETARIAT PANITIA', 46, '#ffd23f'], ['Posko Rundown & Konsumsi', 30]], { w: 512, h: 150, bg: '#8a1c4a' }), -14, F3 + 3.9, -3.82, 2.9, 0.84);
     table(-15, F3, -9.5, 4.2, 1.6, MAT.brown);
     for (let i = 0; i < 3; i++) { laptop(-16.3 + i * 1.3, F3 + 0.96, -9.6, 0); chair(-16.3 + i * 1.3, F3, -8, MAT.dark); }
     for (let i = 0; i < 14; i++) B(MAT.white, rand(-18, -12), F3 + 0.015 + i * 0.001, rand(-12.5, -6), 0.3, 0.008, 0.42, { ry: rand(0, 3), cast: false });
     B(MAT.white, -19.9, F3 + 2.3, -9.5, 0.1, 2, 4.6, { floor: 3 });
-    sign(textTexture([['RUNDOWN v27_FINAL_FIX', 40, '#c2255c'], ['08.00 Buka (semoga)', 34, '#1c2452'], ['12.00 ISHOMA / ISHOKAMI', 34, '#1c2452'], ['17.00 Selesai?? 🙏', 34, '#1c2452']], { w: 640, h: 300, bg: '#fff', border: '#555' }), -19.83, F3 + 2.3, -9.5, 4.3, 1.9, Math.PI / 2);
+    sign(textTexture([['RUNDOWN v27 (BISMILLAH)', 38, '#c2255c'], ['08.00 Pembukaan Tepat', 34, '#1c2452'], ['12.00 ISHOMA (Jangan Molor)', 34, '#1c2452'], ['17.00 Tutup + Rapat Evaluasi', 34, '#1c2452']], { w: 640, h: 300, bg: '#fff', border: '#555' }), -19.83, F3 + 2.3, -9.5, 4.3, 1.9, Math.PI / 2);
     solid(MAT.metal, -19.4, F3 + 1, -13.5, 0.9, 2, 2);
 
     for (const z of [1.5, -0.5]) { solid(MAT.dark, 14.8, F3 + 0.55, z, 1.2, 1.1, 1.4); B(MAT.metal, 14.8, F3 + 1.13, z, 1.25, 0.08, 1.45); }
@@ -692,7 +700,7 @@
     cardStack(18.2, F3, -13.4, 3); cardStack(-18, F3, 13, 3);
     for (const p of [[-19, 5], [-9, 5], [9, 13.8], [19, 13.8], [-12, -13.8], [19, 8]]) plant(p[0], F3, p[1]);
     dispenser(-12, F3, 14.4); dispenser(11, F3, 14.4);
-    sign(textTexture([['BALKON', 70, '#38e8ff'], ['Awas: pemandangan bikin stres', 32]], { w: 512, h: 150 }), 0, F3 + 3.9, 8.32, 2.4, 0.7, Math.PI);
+    sign(textTexture([['BALKON LANTAI 3', 56, '#38e8ff'], ['Khusus Pengurus & Operator', 30]], { w: 512, h: 150 }), 0, F3 + 3.9, 8.32, 2.5, 0.7, Math.PI);
     poster(2, -19.96, F3 + 2.4, 2, Math.PI / 2); poster(5, 19.96, F3 + 2.4, 10, -Math.PI / 2); poster(0, -13, F3 + 2.4, 14.96, Math.PI); poster(3, 13.5, F3 + 2.4, 14.96, Math.PI);
     sign(textTexture([['⬇ KE LANTAI 2', 60]], { w: 512, h: 130, bg: '#7a2048' }), 19.96, F3 + 3.4, -9, 3, 0.76, -Math.PI / 2);
 
