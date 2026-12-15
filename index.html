@@ -7,7 +7,10 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <div id="loading" class="screen">Memuat gedung kampus &amp; studio 3D…</div>
+  <div id="loading" class="screen">
+    <div class="load-spin"><i></i><i></i><i></i></div>
+    <div class="load-txt">Memuat gedung kampus &amp; studio 3D…</div>
+  </div>
   <div id="vignette"></div>
   <div id="flash"></div>
   <div id="cross" class="hidden"></div>
@@ -19,9 +22,9 @@
       <p id="qDesc"></p>
       <ul id="qList"></ul>
       <div id="qNav" class="hidden"></div>
-      <div id="vip" class="bar hidden">
-        <label><span>⏳ Kesabaran Rektor</span><span id="vVip"></span></label>
-        <div><i id="fVip"></i></div>
+      <div id="vip" class="bar pbar hidden">
+        <span class="pico">⏳</span>
+        <div class="track"><i id="fVip"></i></div>
       </div>
     </div>
 
@@ -40,11 +43,11 @@
 
     <div id="stats" class="panel">
       <div id="statDeltas"></div>
-      <div class="bar"><label><span>❤️ Darah / HP</span><span id="vHp"></span></label><div><i id="fHp"></i></div></div>
-      <div class="bar"><label><span>🧠 Kewarasan / Sanity</span><span id="vSan"></span></label><div><i id="fSan"></i></div></div>
-      <div class="bar"><label><span>🔥 Kelancaran / Hype</span><span id="vHype"></span></label><div><i id="fHype"></i></div></div>
-      <div class="bar"><label><span>🎪 Kondisi Panggung</span><span id="vStage"></span></label><div><i id="fStage"></i></div></div>
-      <div class="bar"><label><span>⚡ Stamina Lari</span><span id="vStam"></span></label><div><i id="fStam"></i></div></div>
+      <div class="bar pbar" title="Darah / HP"><span class="pico">❤️</span><div class="track"><i id="fHp"></i></div></div>
+      <div class="bar pbar" title="Kewarasan / Sanity"><span class="pico">🧠</span><div class="track"><i id="fSan"></i></div></div>
+      <div class="bar pbar" title="Kelancaran / Hype"><span class="pico">🔥</span><div class="track"><i id="fHype"></i></div></div>
+      <div class="bar pbar" title="Kondisi Panggung"><span class="pico">🎪</span><div class="track"><i id="fStage"></i></div></div>
+      <div class="bar pbar" title="Stamina Lari"><span class="pico">⚡</span><div class="track"><i id="fStam"></i></div></div>
       <div id="buffBadge" class="hidden">☕ Kafein Boost · Stamina Kebal (<span id="vBuff">0</span>d)</div>
     </div>
 
@@ -159,6 +162,7 @@
     <h1>KETUA PANITIA</h1>
     <h2>DEADLINE KIAMAT</h2>
     <p>Campus Grand Fest dimulai pukul <b>08.00</b>. Kamu ketua panitianya. Pastikan acara selesai sampai <b>17.00</b>, walaupun vendor telat, MC gemetaran, meteor jatuh, banjir masuk lobby, dan gedungnya… agak berpenghuni.</p>
+    <div class="start-goal">🎯 <b>Tujuan:</b> pimpin Campus Grand Fest 08.00 → 17.00 — 4 fase kacau, 4 ending, side quest kampus. H-1: kenalan &amp; jelajahi area dulu!</div>
     <div class="controls">
       <span><kbd>WASD</kbd> bergerak / stir</span>
       <span><kbd>Shift</kbd> lari / turbo</span>
@@ -172,6 +176,7 @@
     <div class="start-actions">
       <button class="big" id="btnStart">▶ MULAI ACARA</button>
       <button class="sec-big" id="btnTut">📖 Tutorial</button>
+      <button class="sec-big" id="btnSettings">⚙ Pengaturan</button>
       <button class="sec-big" id="btnOpenStudio">🎨 Modeler Studio 3D</button>
     </div>
     <div id="records" class="records hidden"></div>
@@ -198,6 +203,36 @@
         <button id="tutPrev" class="sec-btn">◀ Kembali</button>
         <button id="tutSkip" class="sec-btn">Lewati ✕</button>
         <button id="tutNext" class="big small-btn">Lanjut ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cineFade"></div>
+
+  <div id="settingsUI" class="hidden">
+    <div class="set-drawer panel">
+      <div class="set-head">
+        <div>
+          <div class="set-tag">PENGATURAN</div>
+          <h2>Kontrol &amp; Tampilan</h2>
+        </div>
+        <button id="btnSetClose" class="sec-btn">✕ Tutup</button>
+      </div>
+      <div class="set-group">
+        <label>👤 Nama Ketua Panitia</label>
+        <input id="setName" type="text" maxlength="18" placeholder="Contoh: Theo">
+      </div>
+      <div class="set-group">
+        <label>🔊 Volume Suara: <b id="volVal">70%</b></label>
+        <input id="volRange" type="range" min="0" max="1" step="0.05" value="0.7">
+      </div>
+      <div class="set-group">
+        <label>🌫 Render Distance: <b id="rdVal">100%</b></label>
+        <input id="rdRange" type="range" min="0.6" max="1.4" step="0.05" value="1">
+      </div>
+      <div class="set-group">
+        <label>🎮 Tombol Kontrol — klik lalu tekan tombol baru</label>
+        <div id="keyGrid" class="key-grid"></div>
       </div>
     </div>
   </div>

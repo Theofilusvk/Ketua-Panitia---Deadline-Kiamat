@@ -11,8 +11,23 @@
     sensitivity: 1.0,
     coffeeBuff: 0,
     vehicle: null,
-    invuln: 0
+    invuln: 0,
+    playerName: 'Ketua',
+    prologue: false
   };
+
+  /* Daftar panitia yang perlu dikennali saat H-1 (prologue) */
+  const MEET = [
+    ['konsumsi', 'Sinta (Konsumsi)'],
+    ['satpam', 'Pak Darto (Satpam)'],
+    ['mc', 'Kevin (MC)'],
+    ['acara', 'Dimas (Acara)'],
+    ['perkap', 'Bagas (Perkap)'],
+    ['operator', 'Mbak Ayu (Operator)'],
+    ['dodi', 'Dodi (Dekorasi)'],
+    ['dokum', 'Fira (Dokumentasi)'],
+    ['regis', 'Melati (Registrasi)']
+  ];
 
   const PHASES = [
     null,
@@ -197,5 +212,5 @@
     4: ['Sedikit lagi! Kita bisa!', 'Ini acara terbaik/terburuk seumur hidupku.', 'Cepat ke podium, Ketua!', 'Aku sudah live ke 10 ribu orang!', 'Habis ini evaluasi sampai subuh, ya?']
   };
 
-  KP.Story = { START_STATS, G, PHASES, STORY, QUESTS, QUEST_ORDER, ENDINGS, AMBIENT };
+  KP.Story = { START_STATS, G, PHASES, STORY, QUESTS, QUEST_ORDER, ENDINGS, AMBIENT, MEET };
 })();

@@ -623,7 +623,7 @@
   function finishTutorial() {
     $('tutorial').classList.add('hidden');
     if (KP.Save) KP.Save.setSetting('tutorialSeen', true);
-    if (tutAuto && tutFrom === 'start') KP.Main.beginPlay();
+    if (tutAuto && tutFrom === 'start') KP.Main.enterPrologue();
   }
 
   function tutAdvance() {
@@ -639,6 +639,44 @@
   function tutSkip() {
     KP.Audio.click();
     finishTutorial();
+  }
+
+  /* ---------- Settings (main page): nama, suara, render distance, tombol ---------- */
+  let rebinding = null;
+
+  function buildKeyGrid() {
+    const grid = $('keyGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    KP.Input.ACTIONS.forEach(a => {
+      const b = document.createElement('button');
+      b.className = 'key-btn' + (rebinding === a.id ? ' rebinding' : '');
+      b.innerHTML = `<span>${a.label}</span><b>${rebinding === a.id ? '…tekan' : KP.Input.keyName(KP.Input.getKeymap()[a.id][0])}</b>`;
+      b.onclick = () => { KP.Audio.click(); rebinding = rebinding === a.id ? null : a.id; buildKeyGrid(); };
+      grid.appendChild(b);
+    });
+  }
+
+  function onRebindKey(e) {
+    if (!rebinding || !$('settingsUI') || $('settingsUI').classList.contains('hidden')) return;
+    e.preventDefault();
+    const label = (KP.Input.ACTIONS.find(a => a.id === rebinding) || { label: rebinding }).label;
+    KP.Input.setKey(rebinding, e.code);
+    if (KP.Save) KP.Save.setSetting('keys', KP.Input.getKeymap());
+    toast('🎮 ' + label + ' → ' + KP.Input.keyName(e.code));
+    rebinding = null;
+    buildKeyGrid();
+  }
+
+  function openSettings() {
+    $('settingsUI').classList.remove('hidden');
+    buildKeyGrid();
+    anim({ targets: document.querySelector('.set-drawer'), translateX: [-40, 0], opacity: [0, 1], duration: 320, easing: 'easeOutCubic' });
+  }
+
+  function closeSettings() {
+    $('settingsUI').classList.add('hidden');
+    rebinding = null;
   }
 
   function togglePause(force) {
@@ -806,6 +844,13 @@
     const { player } = KP.NPCs, { floatBoxes } = KP.Effects;
 
     $('flash').style.opacity = (G.flash * (G.lowFx ? 0.35 : 1)).toFixed(2);
+    const cf = $('cineFade');
+    if (cf) {
+      if (G.cine && G.cine.type === 'morning') {
+        const k = G.cine.t / G.cine.dur;
+        cf.style.opacity = ((k < 0.12 ? k / 0.12 : k > 0.88 ? (1 - k) / 0.12 : 1) * 0.92).toFixed(2);
+      } else cf.style.opacity = '0';
+    }
     G.flash = Math.max(0, G.flash - dt * 1.8);
     if (G.bannerT > 0) {
       G.bannerT -= dt;
@@ -871,15 +916,15 @@
     $('phaseName').textContent = PHASES[G.phase].name;
     $('dayfill').style.width = ((G.clock - 480) / 540 * 100) + '%';
 
-    for (const [v, f, val] of [
-      ['vHp', 'fHp', G.hp],
-      ['vSan', 'fSan', G.sanity],
-      ['vHype', 'fHype', G.hype],
-      ['vStage', 'fStage', G.stage],
-      ['vStam', 'fStam', G.stamina]
+    for (const [f, val, nm] of [
+      ['fHp', G.hp, 'Darah / HP'],
+      ['fSan', G.sanity, 'Kewarasan / Sanity'],
+      ['fHype', G.hype, 'Kelancaran / Hype'],
+      ['fStage', G.stage, 'Kondisi Panggung'],
+      ['fStam', G.stamina, 'Stamina Lari']
     ]) {
-      $(v).textContent = Math.round(val);
       $(f).style.width = clamp(val, 0, 100) + '%';
+      $(f).parentNode.parentNode.title = nm + ': ' + Math.round(val);
     }
     $('stats').classList.toggle('low-sanity', G.sanity < 30);
     $('stats').classList.toggle('low-hp', G.hp < 35);
@@ -887,31 +932,43 @@
     $('buffBadge').classList.toggle('hidden', !buffOn);
     if (buffOn) $('vBuff').textContent = Math.ceil(G.coffeeBuff);
 
-    $('qPhase').textContent = PHASES[G.phase].name;
-    $('qTitle').textContent = q ? q.title : 'Tarik napas sebentar…';
-    let desc = q ? q.desc : 'Sesuatu akan segera terjadi. Seduh kopi dulu kalau sempat.';
-    if (G.step === 'evakuasi') desc += ` (Aman: ${G.delivered}/${G.need} · Dibawa: ${player.carrying})`;
-    $('qDesc').textContent = desc;
+    if (G.prologue) {
+      const { MEET } = KP.Story;
+      $('qPhase').textContent = 'H-1 · SEHARI SEBELUM ACARA';
+      $('qTitle').textContent = 'Kenalan & Jelajahi Area';
+      $('qDesc').textContent = 'Bangunan masih sepi. Dekati panitia kunci & tekan E untuk kenalan.';
+      $('qNav').classList.add('hidden');
+      const doneAll = G.met.size >= MEET.length;
+      $('qList').innerHTML =
+        MEET.map(m => `<li class="${G.met.has(m[0]) ? 'done' : ''}">${G.met.has(m[0]) ? '✔' : '○'} 🤝 ${m[1]}</li>`).join('') +
+        `<li class="${doneAll ? 'done' : 'now'}">${doneAll ? '✔' : '▶'} 📅 Siap Hari H (${G.met.size}/${MEET.length})</li>`;
+    } else {
+      $('qPhase').textContent = PHASES[G.phase].name;
+      $('qTitle').textContent = q ? q.title : 'Tarik napas sebentar…';
+      let desc = q ? q.desc : 'Sesuatu akan segera terjadi. Seduh kopi dulu kalau sempat.';
+      if (G.step === 'evakuasi') desc += ` (Aman: ${G.delivered}/${G.need} · Dibawa: ${player.carrying})`;
+      $('qDesc').textContent = desc;
 
-    // Petunjuk arah lintas lantai ke tangga yang benar (item 2)
-    const qNavEl = $('qNav');
-    const navHint = tp ? navPoint(tp.pos).hint : null;
-    qNavEl.textContent = navHint ? '🧭 ' + navHint : '';
-    qNavEl.classList.toggle('hidden', !navHint);
+      // Petunjuk arah lintas lantai ke tangga yang benar (item 2)
+      const qNavEl = $('qNav');
+      const navHint = tp ? navPoint(tp.pos).hint : null;
+      qNavEl.textContent = navHint ? '🧭 ' + navHint : '';
+      qNavEl.classList.toggle('hidden', !navHint);
 
-    const ids = QUEST_ORDER.filter(i => QUESTS[i].phase === G.phase);
-    const cur = ids.indexOf(G.step);
-    const html = ids.map((i, k) => {
-      const done = G.done.has(i);
-      return `<li class="${done ? 'done' : (k === cur ? 'now' : '')}">${done ? '✔' : (k === cur ? '▶' : '○')} ${QUESTS[i].title}</li>`;
-    }).join('');
-    if ($('qList').dataset.h !== html) { $('qList').dataset.h = html; $('qList').innerHTML = html; }
+      const ids = QUEST_ORDER.filter(i => QUESTS[i].phase === G.phase);
+      const cur = ids.indexOf(G.step);
+      const html = ids.map((i, k) => {
+        const done = G.done.has(i);
+        return `<li class="${done ? 'done' : (k === cur ? 'now' : '')}">${done ? '✔' : (k === cur ? '▶' : '○')} ${QUESTS[i].title}</li>`;
+      }).join('');
+      if ($('qList').dataset.h !== html) { $('qList').dataset.h = html; $('qList').innerHTML = html; }
+    }
 
     const vipOn = G.phase === 3 && !!G.step && !G.vipLeft;
     $('vip').classList.toggle('hidden', !vipOn);
     if (vipOn) {
-      $('vVip').textContent = Math.ceil(G.vip) + ' dtk';
       $('fVip').style.width = clamp(G.vip / 180 * 100, 0, 100) + '%';
+      $('vip').title = 'Kesabaran Rektor: ' + Math.ceil(G.vip) + ' dtk';
       $('vip').classList.toggle('urgent', G.vip < 45);
     }
 
@@ -938,6 +995,17 @@
       }
       Gs.lowFx = !!set.lowFx;
       if (set.muted) KP.Audio.toggle();
+      Gs.playerName = set.name || 'Ketua';
+      $('setName').value = Gs.playerName;
+      const volV = typeof set.volume === 'number' ? set.volume : 0.7;
+      KP.Audio.setVolume(volV);
+      $('volRange').value = volV;
+      $('volVal').textContent = Math.round(volV * 100) + '%';
+      const rdV = typeof set.renderDist === 'number' ? set.renderDist : 1;
+      KP.World.setRenderDistance(rdV);
+      $('rdRange').value = rdV;
+      $('rdVal').textContent = Math.round(rdV * 100) + '%';
+      if (set.keys) KP.Input.applyKeys(set.keys);
     }
     syncMuteUI();
     syncLowFxUI();
@@ -977,6 +1045,26 @@
     $('btnResume').addEventListener('click', () => { KP.Audio.click(); togglePause(false); });
     $('btnTut').addEventListener('click', () => { KP.Audio.init(); KP.Audio.click(); openTutorial('start'); });
     $('btnPauseTut').addEventListener('click', () => { KP.Audio.click(); openTutorial('pause'); });
+    $('btnSettings').addEventListener('click', () => { KP.Audio.init(); KP.Audio.click(); openSettings(); });
+    $('btnSetClose').addEventListener('click', () => { KP.Audio.click(); closeSettings(); });
+    $('setName').addEventListener('input', e => {
+      const v = e.target.value.trim() || 'Ketua';
+      KP.Story.G.playerName = v;
+      if (KP.Save) KP.Save.setSetting('name', v);
+    });
+    $('volRange').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      KP.Audio.setVolume(v);
+      $('volVal').textContent = Math.round(v * 100) + '%';
+      if (KP.Save) KP.Save.setSetting('volume', v);
+    });
+    $('rdRange').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      KP.World.setRenderDistance(v);
+      $('rdVal').textContent = Math.round(v * 100) + '%';
+      if (KP.Save) KP.Save.setSetting('renderDist', v);
+    });
+    window.addEventListener('keydown', onRebindKey, true);
     $('tutPrev').addEventListener('click', tutBack);
     $('tutNext').addEventListener('click', tutAdvance);
     $('tutSkip').addEventListener('click', tutSkip);
@@ -1036,6 +1124,7 @@
       drawMinimap, updateHUD,
       syncCamModeUI, syncMuteUI, togglePause, toggleMute, syncLowFxUI, renderRecords,
       openTutorial, tutAdvance, tutBack, tutSkip,
+      openSettings, closeSettings,
       openStudio, closeStudio
     });
   }

@@ -16,6 +16,10 @@ meteor jatuh, banjir masuk lobby, gedungnya berpenghuni, dan listrik padam.
 - **Event sinematik**: meteor jatuh, banjir lobby + evakuasi kardus, mati lampu + hunt hantu
 - **Wayfinding**: marker target quest di minimap + garis putus-putus, marker 3D di atas NPC quest, petunjuk tangga lintas lantai, tombol 🎯 [F]
 - **Persistensi localStorage**: koleksi ending terbuka, rekor terbaik, sensitivitas, mute, & Mode Tenang
+- **Settings di main page**: nama ketua panitia, volume suara, render distance, & **remap tombol** (klik lalu tekan tombol baru)
+- **Prologue H-1**: bangunan masih sepi — tutorial, kenalan 9 panitia kunci, jelajahi area; lalu **cutscene pagi Hari H** (alarm + telepon panitia) sebelum konten utama
+- **Gaya pixel**: render resolusi 0.5× + `image-rendering: pixelated` + tekstur NearestFilter; desain asset & karakter mengikuti KayKit (Furniture Bits / Adventurers / Dungeon): obor dinding, barrel, peti, umbul-umbul
+- **Bar stat pixel** ala referensi: ikon + bar ber-framework tanpa teks label
 - **Aksesibilitas**: Mode Tenang (kurangi guncangan/kilat), fullscreen, kontrol sentuh (joystick + tombol aksi) untuk mobile
 - **Modeler Studio 3D**: bikin karakter kampus sendiri (3 gaya model: Organic / Low-Poly / Blocky, preset NPC, ekspresi, emote Anime.js)
 - **Minimap** per lantai, HUD stat, buff kafein, pos P3K, dispenser kopi

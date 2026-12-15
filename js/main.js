@@ -212,6 +212,88 @@
     return 'C';
   }
 
+  /* ---------- Prologue H-1 & cutscene pagi Hari H ---------- */
+  const HARI_POS = V3(0, 0, 18.5);
+  const MEET_IDS = KP.Story.MEET.map(m => m[0]);
+
+  function meetNPC(n) {
+    const G = KP.Story.G;
+    if (MEET_IDS.indexOf(n.id) < 0 || G.met.has(n.id)) { smallTalk(n); return; }
+    G.met.add(n.id);
+    n.ch.playEmote('greet');
+    n.ch.setExpr('happy');
+    KP.Audio.good();
+    G.log.push('Kenalan: ' + n.name);
+    KP.UI.toast(`🤝 Kenalan dengan ${n.name} (${n.role}) ✓ (${G.met.size}/${MEET_IDS.length})`);
+    if (G.met.size >= MEET_IDS.length) {
+      KP.UI.banner('📅 SIAP UNTUK HARI H!', 'Tekan 📅 di depan gedung untuk memulai hari H.', 4);
+      KP.Audio.fanfare();
+    }
+  }
+
+  function enterPrologue() {
+    const G = KP.Story.G;
+    resetGame();
+    G.prologue = true;
+    G.met = new Set();
+    G.mode = 'play';
+    $('start').classList.add('hidden');
+    $('ending').classList.add('hidden');
+    $('tutorial').classList.add('hidden');
+    $('hud').classList.remove('hidden');
+    KP.Input.setCamMode(G.camMode || 'lock');
+    KP.UI.syncMuteUI();
+    KP.UI.syncLowFxUI();
+    setStep(null);
+    KP.Audio.init();
+    KP.Audio.music('happy');
+    KP.Audio.rain(0);
+    KP.Audio.water(0);
+    KP.UI.banner('H-1 · SEHARI SEBELUM ACARA', 'Bangunan masih sepi. Kenalan & jelajahi area dulu.', 4.5);
+    KP.UI.toast('🤝 Dekati panitia kunci lalu tekan E untuk kenalan.');
+    if (document.activeElement) document.activeElement.blur();
+  }
+
+  function hariHGate() {
+    const G = KP.Story.G;
+    if (G.met.size >= MEET_IDS.length) { morningCutscene(); return; }
+    KP.UI.openDialog({
+      who: 'konsumsi',
+      speaker: { name: 'Pintu Hari H', role: 'Jeda rencana' },
+      text: `Baru ${G.met.size}/${MEET_IDS.length} panitia yang kamu kenali. Mau lanjut ke Hari H meski ada yang belum sapajalan?`,
+      choices: [
+        { tag: 'pro', text: 'Lanjut ke Hari H.', action: () => morningCutscene() },
+        { tag: 'ngeles', text: 'Masih — aku mau kenalan dulu.', action: () => {} }
+      ]
+    });
+  }
+
+  function morningCutscene() {
+    const G = KP.Story.G;
+    if (KP.UI.getDlg()) KP.UI.closeDialog();
+    G.cine = { type: 'morning', t: 0, dur: 9 };
+    G.shake = 0;
+    KP.Audio.alarm();
+    later(0.6, () => KP.UI.banner('⏰ 06.30 — HARI H', 'Ponselmu bergetar tanpa henti…', 2.6));
+    const calls = [
+      ['📞 Sinta (Konsumsi)', '"Ketua! Vendor masih di kasur — nasi kotak mana!"'],
+      ['📞 Dimas (Acara)', '"Gong ketinggalan di kosan Rio. Rio ketinggalan di mimpi."'],
+      ['📞 Kevin (MC)', '"K-ketua… lututku resign. Tolong dampingi aku."'],
+      ['📞 Pak Darto (Satpam)', '"Gedung ramai hari ini, Ketua. Jangan lupa kunci kontrol."'],
+      ['📞 Mbak Ayu (Operator)', '"Panel utama basah. Genset tinggal napas terakhir."']
+    ];
+    calls.forEach((c, i) => later(1.6 + i * 1.35, () => {
+      KP.Audio.phone();
+      KP.UI.toast(c[0] + ': ' + c[1]);
+    }));
+    later(8.4, () => {
+      G.cine = null;
+      G.prologue = false;
+      beginPlay();
+      KP.UI.toast('🌅 Selamat pagi, ' + (G.playerName || 'Ketua') + '! Acara dimulai 08.00.');
+    });
+  }
+
   function endGame(id) {
     const G = KP.Story.G, { ENDINGS } = KP.Story;
     if (KP.UI.getDlg()) KP.UI.closeDialog();
@@ -452,6 +534,7 @@
           pos, r: isQ ? 2.9 : 2.5, pri: isQ ? 0 : (isVip ? 1 : 2),
           label: `Bicara dengan ${n.name} (${n.role})`,
           use: () => {
+            if (G.prologue) { meetNPC(n); return; }
             if (isQ) questDialog(G.step);
             else if (isVip) questDialog('rektor');
             else smallTalk(n);
@@ -539,6 +622,13 @@
     });
 
     /* ----- Konten opsional kampus (item 3): food truck, air mancur, gerbang ----- */
+    if (G.prologue) {
+      list.push({
+        pos: HARI_POS, r: 3.0, pri: 0,
+        label: G.met.size >= MEET_IDS.length ? '📅 Mulai Hari H!' : `📅 Hari H (kenalan ${G.met.size}/${MEET_IDS.length})`,
+        use: hariHGate
+      });
+    }
     const side = G.side;
     if (side) {
       if (!side.snack && KP.World.SNACK_POS) {
@@ -609,6 +699,7 @@
       const c = n.ch, p = c.group.position, f = floorOf(p.y + 0.1);
       let vis = !n.hidden && !G.studio;
       if (G.mode === 'play' && !G.cine) vis = vis && (between ? true : (pf === 1 ? f === 1 : f !== 1));
+      if (G.prologue) vis = vis && !!n.id; // H-1: hanya panitia (belum ada penonton)
       c.group.visible = vis;
       if (n.tag) {
         const d = p.distanceTo(player.pos), near = vis && G.mode === 'play' && !KP.UI.getDlg() && Math.abs(p.y - player.pos.y) < 3;
@@ -698,7 +789,7 @@
     W.scene.background.copy(sky).lerp(C.tmpFog, d);
     W.scene.fog.color.copy(W.scene.background);
     W.scene.fog.near = lerp(65, 2, d);
-    W.scene.fog.far = lerp(storm ? 105 : 190, 30, d);
+    W.scene.fog.far = lerp(storm ? 105 : 190, 30, d) * (W.rd || 1);
 
     T.MAT.sky.color.copy(sky).lerp(C.SKY_DARK, d);
     T.MAT.lamp.color.copy(C.LAMP_ON).lerp(C.LAMP_DARK, d);
@@ -713,6 +804,11 @@
     W.beams.forEach((b, i) => { b.visible = d < 0.5 && (G.stage > 40 || i % 2 === 0 || Math.sin(t * 20 + i) > 0); b.rotation.z = Math.sin(t * 1.1 + i * 1.4) * 0.35; });
     W.bulbs.forEach((b, i) => { const on = d < 0.5 && !(G.stage < 60 && i % 4 === 1 && Math.sin(t * 23 + i) < 0.4); b.material.color.setHSL((i / 10 + t * 0.12) % 1, 1, on ? 0.6 : 0.04); });
     W.eqBars.forEach((m, i) => { const v = d > 0.5 ? 0.04 : 0.15 + Math.abs(Math.sin(t * (3 + i % 4) + i)) * 0.9; m.scale.y = v; m.position.y = 10 + 1.9 + v / 2; });
+    for (let i = 0; i < W.torchFlames.length; i++) {
+      const fl = W.torchFlames[i];
+      const s = 0.85 + Math.sin(t * 13 + i * 2.1) * 0.13 + Math.sin(t * 29 + i) * 0.06;
+      fl.scale.set(0.7 * s, 0.9 * s, 1);
+    }
 
     const blink = Math.pow(Math.max(0, Math.sin(t * 3.4)), 2);
     W.emergencyLights.forEach(l => (l.intensity = d * (0.15 + blink * 1.5)));
@@ -790,7 +886,7 @@
       if (c.t >= c.dur) { const was = c.type; G.cine = null; if (was === 'meteor') setStep('perkap'); }
     }
 
-    if (!dlg && !G.cine) {
+    if (!dlg && !G.cine && !G.prologue) {
       if (G.clock < PHASES[G.phase].cap) G.clock = Math.min(PHASES[G.phase].cap, G.clock + dt * 0.45);
       if (G.horror && G.step) {
         // Panggung yang rusak membuat pikiran lebih cepat penat (item 4)
@@ -828,7 +924,8 @@
       horror: false, finale: false, flicker: 0, weather: 'sunny', led: null, shake: 0, flash: 0, bannerT: 0, audiencePanic: false, audienceCheer: false,
       doorOpen: true, doorsOpen: false, hasKey: false, need: 3, delivered: 0, vip: 180, vipLeft: false, vipLeaving: false, rektorUsed: false, fireTarget: 0, whisper: 0,
       crisisUsed: false, ending: null, log: [], tags: { pro: 0, ngeles: 0, nekat: 0 },
-      revives: 0, outdoorWins: 0, side: { snack: false, photo: false, gate: false }
+      revives: 0, outdoorWins: 0, side: { snack: false, photo: false, gate: false },
+      prologue: false, met: new Set()
     });
     G.t = G.t || 0;
     if (KP.UI.getDlg()) KP.UI.closeDialog();
@@ -886,7 +983,7 @@
     KP.UI.syncMuteUI();
     if (document.activeElement) document.activeElement.blur();
     setStep('konsumsi');
-    KP.UI.banner('08.00 — CAMPUS GRAND FEST', 'Kamu Ketua Panitianya. Semoga beruntung.', 3.5);
+    KP.UI.banner('08.00 — CAMPUS GRAND FEST', (G.playerName || 'Ketua') + ', kamu Ketua Panitianya. Semoga beruntung.', 3.5);
     // Tutorial bertahap Fase 1 (item 8)
     later(5, () => KP.UI.toast('☕ Dispenser (galon biru) memulihkan HP/Sanity + buff serangan toa 15 detik!'));
     later(11, () => KP.UI.toast('🩹 Pos P3K (ring hijau) memulihkan HP. Serang toa: klik kiri / Space / J!'));
@@ -901,8 +998,8 @@
     if (fpsAcc < 4) return;
     const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0;
     const W = KP.World;
-    if (fps < 42 && quality === 2) { quality = 1; W.setPixelRatio(Math.min(1, W.getPixelRatio())); }
-    else if (fps < 34 && quality === 1) { quality = 0; W.sun.castShadow = false; W.setPixelRatio(0.85); }
+    if (fps < 42 && quality === 2) { quality = 1; W.lowerQuality(0.8); }
+    else if (fps < 34 && quality === 1) { quality = 0; W.sun.castShadow = false; W.lowerQuality(0.8); }
   }
 
   function tick(dt) {
@@ -947,13 +1044,15 @@
     $('btnStart').addEventListener('click', () => {
       // Tutorial dulu sebelum level pertama kali (kontrol + konten simple)
       if (KP.Save && !KP.Save.data.settings.tutorialSeen) KP.UI.openTutorial('start', true);
-      else beginPlay();
+      else enterPrologue();
     });
     $('btnAgain').addEventListener('click', () => { resetGame(); beginPlay(); });
 
     resetGame();
     KP.UI.renderRecords();
-    $('loading').classList.add('hidden');
+    const ld = $('loading');
+    ld.classList.add('bye');
+    setTimeout(() => ld.classList.add('hidden'), 520);
     $('start').classList.remove('hidden');
     anim({
       targets: $('start').querySelectorAll('h1, h2, p, .controls, .start-actions'),
@@ -999,7 +1098,7 @@
   }
 
   Object.assign(Main, {
-    start, resetGame, beginPlay, freeDodi, findInteraction, interact, tick, endGame
+    start, resetGame, beginPlay, enterPrologue, freeDodi, findInteraction, interact, tick, endGame
   });
 
   KP.Main = Main;

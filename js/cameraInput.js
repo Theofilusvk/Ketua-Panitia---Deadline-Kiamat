@@ -6,6 +6,39 @@
 
   const Input = {};
   const camSmooth = { d: 5.0 };
+
+  /* ---------- Keymap bisa diatur dari Settings (main page) ---------- */
+  const DEFAULT_KEYS = {
+    forward: ['KeyW', 'ArrowUp'], back: ['KeyS', 'ArrowDown'],
+    left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
+    run: ['ShiftLeft', 'ShiftRight'], interact: ['KeyE'],
+    attack: ['Space', 'KeyJ'], focus: ['KeyF'], camCycle: ['KeyC'],
+    fps: ['KeyV'], pause: ['KeyP'], mute: ['KeyM'],
+    rotL: ['KeyQ'], rotR: ['KeyR']
+  };
+  const ACTIONS = [
+    { id: 'forward', label: 'Maju' }, { id: 'back', label: 'Mundur' },
+    { id: 'left', label: 'Kiri' }, { id: 'right', label: 'Kanan' },
+    { id: 'run', label: 'Lari' }, { id: 'interact', label: 'Interaksi' },
+    { id: 'attack', label: 'Serang' }, { id: 'focus', label: 'Target' }
+  ];
+  let keymap = JSON.parse(JSON.stringify(DEFAULT_KEYS));
+  const held = a => keymap[a].some(c => KP.Story.G.keys[c]);
+  const isAct = (a, code) => keymap[a].indexOf(code) >= 0;
+  function keyName(code) {
+    if (code.indexOf('Key') === 0) return code.slice(3);
+    if (code.indexOf('Arrow') === 0) return ({ ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' })[code] || code;
+    if (code === 'Space') return 'Spasi';
+    if (code.indexOf('Shift') === 0) return 'Shift';
+    return code;
+  }
+  function setKey(act, code) { keymap[act] = [code]; }
+  function applyKeys(m) {
+    if (!m) return;
+    for (const k in DEFAULT_KEYS) {
+      if (Array.isArray(m[k]) && m[k].length) keymap[k] = [m[k][0]];
+    }
+  }
   const _head = V3(0, 0, 0), _dir = V3(0, 0, 0), _want = V3(0, 0, 0), _delta = V3(0, 0, 0);
 
   function lockPointer() {
@@ -110,8 +143,8 @@
     }
 
     if (!dlg && !G.cine && !G.paused && !G.studio && G.mode === 'play') {
-      if (k.KeyQ) player.yaw += dt * 2.2;
-      if (k.KeyR) player.yaw -= dt * 2.2;
+      if (held('rotL')) player.yaw += dt * 2.2;
+      if (held('rotR')) player.yaw -= dt * 2.2;
     }
 
     if (G.vehicle) {
@@ -119,11 +152,11 @@
       return;
     }
 
-    let f = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0);
-    let s = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0);
+    let f = (held('forward') ? 1 : 0) - (held('back') ? 1 : 0);
+    let s = (held('right') ? 1 : 0) - (held('left') ? 1 : 0);
     if (dlg || G.cine || G.paused || G.studio || G.mode !== 'play') { f = 0; s = 0; }
 
-    const wantRun = !!(k.ShiftLeft || k.ShiftRight) && (f !== 0 || s !== 0);
+    const wantRun = held('run') && (f !== 0 || s !== 0);
     const canRun = G.coffeeBuff > 0 || G.stamina > 2;
     const run = wantRun && canRun;
 
@@ -241,6 +274,13 @@
           camera.position.set(3.5 + (c.t - 4.8) * 0.5, 13.6, -2.5);
           camera.lookAt(13, 11, -11.5);
         }
+      } else if (c.type === 'morning') {
+        // Crane shot hari H: dari langit perlahan turun ke depan gedung
+        const k = clamp(c.t / c.dur, 0, 1);
+        const a = 0.9 - k * 0.55;
+        const r = 52 - k * 26;
+        camera.position.set(Math.sin(a) * r, 24 - k * 12, Math.cos(a) * r + 10);
+        camera.lookAt(0, 7 - k * 3, 6);
       } else {
         camera.position.set(-11 + c.t * 0.5, 3.9, 2 + c.t * 0.35);
         camera.lookAt(0, 0.7, 13.5);
@@ -300,7 +340,7 @@
 
     window.addEventListener('keydown', e => {
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && G.mode === 'play') e.preventDefault();
-      if (e.code === 'KeyM' && !e.repeat) {
+      if (isAct('mute', e.code) && !e.repeat) {
         KP.UI.toggleMute();
         return;
       }
@@ -332,7 +372,7 @@
         return;
       }
 
-      if ((e.code === 'KeyP' || (e.code === 'Escape' && !document.pointerLockElement)) && !e.repeat) {
+      if ((isAct('pause', e.code) || (e.code === 'Escape' && !document.pointerLockElement)) && !e.repeat) {
         KP.Audio.click();
         KP.UI.togglePause();
         return;
@@ -341,11 +381,11 @@
 
       G.keys[e.code] = true;
       if (e.repeat) return;
-      if (e.code === 'KeyE') KP.Main.interact();
-      if (e.code === 'Space' || e.code === 'KeyJ') KP.Combat.playerAttack();
-      if (e.code === 'KeyF') { KP.Audio.click(); KP.Input.focusObjective(); }
-      if (e.code === 'KeyC') { KP.Audio.click(); cycleCamMode(); }
-      if (e.code === 'KeyV') {
+      if (isAct('interact', e.code)) KP.Main.interact();
+      if (isAct('attack', e.code)) KP.Combat.playerAttack();
+      if (isAct('focus', e.code)) { KP.Audio.click(); KP.Input.focusObjective(); }
+      if (isAct('camCycle', e.code)) { KP.Audio.click(); cycleCamMode(); }
+      if (isAct('fps', e.code)) {
         KP.Audio.click();
         setCamMode(G.camMode === 'fps' ? 'lock' : 'fps');
       }
@@ -430,13 +470,13 @@
 
       const setStickKeys = (dx, dy) => {
         const dz = 14;
-        G.keys.KeyW = dy < -dz;
-        G.keys.KeyS = dy > dz;
-        G.keys.KeyA = dx < -dz;
-        G.keys.KeyD = dx > dz;
+        G.keys[keymap.forward[0]] = dy < -dz;
+        G.keys[keymap.back[0]] = dy > dz;
+        G.keys[keymap.left[0]] = dx < -dz;
+        G.keys[keymap.right[0]] = dx > dz;
       };
       const clearStick = () => {
-        G.keys.KeyW = G.keys.KeyS = G.keys.KeyA = G.keys.KeyD = false;
+        G.keys[keymap.forward[0]] = G.keys[keymap.back[0]] = G.keys[keymap.left[0]] = G.keys[keymap.right[0]] = false;
         if (stickBase) { stickBase.classList.remove('show'); stickKnob.style.transform = ''; }
       };
 
@@ -521,7 +561,8 @@
   }
 
   Object.assign(Input, {
-    init, lockPointer, releasePointer, setCamMode, cycleCamMode, focusObjective, updatePlayer, updateCamera, camSmooth
+    init, lockPointer, releasePointer, setCamMode, cycleCamMode, focusObjective, updatePlayer, updateCamera, camSmooth,
+    held, isAct, setKey, applyKeys, keyName, getKeymap: () => keymap, defaultKeys: DEFAULT_KEYS, ACTIONS
   });
 
   KP.Input = Input;

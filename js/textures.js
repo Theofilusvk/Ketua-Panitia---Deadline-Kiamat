@@ -16,6 +16,7 @@
   function canvasTex(c, repeat) {
     const t = new THREE.CanvasTexture(c);
     t.anisotropy = 8;
+    t.magFilter = THREE.NearestFilter; // pixel-art crisp saat di-upscale
     if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     return t;
   }

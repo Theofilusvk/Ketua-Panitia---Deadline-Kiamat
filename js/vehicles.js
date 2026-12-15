@@ -325,11 +325,11 @@
     const k = G.keys;
     const dlg = KP.UI.getDlg();
 
-    let throttle = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0);
-    let steer = (k.KeyA || k.ArrowLeft ? 1 : 0) - (k.KeyD || k.ArrowRight ? 1 : 0);
+    let throttle = (KP.Input.held('forward') ? 1 : 0) - (KP.Input.held('back') ? 1 : 0);
+    let steer = (KP.Input.held('left') ? 1 : 0) - (KP.Input.held('right') ? 1 : 0);
     if (dlg || G.cine || G.paused || G.mode !== 'play') { throttle = 0; steer = 0; }
 
-    const turbo = !!(k.ShiftLeft || k.ShiftRight) && throttle > 0 && (G.coffeeBuff > 0 || G.stamina > 2);
+    const turbo = KP.Input.held('run') && throttle > 0 && (G.coffeeBuff > 0 || G.stamina > 2);
     if (turbo && G.coffeeBuff <= 0) G.stamina = Math.max(0, G.stamina - dt * 16);
     else if (!turbo) G.stamina = Math.min(100, G.stamina + dt * 14);
 

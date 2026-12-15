@@ -5,7 +5,7 @@
   const { rand, pick } = KP.Utils;
 
   const Sound = (() => {
-    let ac = null, master, musicBus, noiseBuf, muted = false, mode = 'off', timer = null, nextT = 0, step = 0;
+    let ac = null, master, musicBus, noiseBuf, muted = false, vol = 0.7, mode = 'off', timer = null, nextT = 0, step = 0;
     let rainGain, waterGain, droneGain;
     const droneNodes = [];
 
@@ -20,7 +20,7 @@
       const comp = ac.createDynamicsCompressor();
       comp.connect(ac.destination);
       master = ac.createGain();
-      master.gain.value = muted ? 0 : 0.7;
+      master.gain.value = muted ? 0 : vol;
       master.connect(comp);
 
       musicBus = ac.createGain();
@@ -178,8 +178,12 @@
       duck(on) { ramp(musicBus, on ? 0.22 : 0.5, 0.4); },
       toggle() {
         muted = !muted;
-        if (ac) master.gain.value = muted ? 0 : 0.7;
+        if (ac) master.gain.value = muted ? 0 : vol;
         return muted;
+      },
+      setVolume(v) {
+        vol = v;
+        if (ac) master.gain.value = muted ? 0 : vol;
       },
       step(wet) {
         if (wet) noise(0.22, 'bandpass', 900, 0.22, 0, 300);
@@ -208,6 +212,8 @@
       thunder() { noise(0.25, 'highpass', 1200, 0.4); noise(2.5, 'lowpass', 500, 0.7, 0.1, 50, 0.05); },
       powerdown() { tone(500, 1.6, 'sawtooth', 0.2, 0, 25); noise(0.15, 'highpass', 3000, 0.4); },
       scare() { for (const f of [620, 655, 935]) tone(f, 0.9, 'sawtooth', 0.09, 0, f * 0.7); noise(0.7, 'bandpass', 1200, 0.3, 0, 200); },
+      phone() { tone(1180, 0.09, 'square', 0.07); tone(1180, 0.09, 'square', 0.07, 0.15); tone(880, 0.12, 'square', 0.05, 0.3); },
+      alarm() { tone(660, 0.16, 'square', 0.09, 0, 880); tone(660, 0.16, 'square', 0.09, 0.24, 880); tone(990, 0.32, 'square', 0.08, 0.48, 1320); },
       fanfare() { [523, 523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i === 7 ? 0.8 : 0.16, 'square', 0.09, i * 0.15)); noise(2, 'bandpass', 2200, 0.2, 0.8, 1500, 0.5); }
     };
   })();

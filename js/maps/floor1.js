@@ -12,7 +12,8 @@
   function build(ctx) {
     const {
       MAT, M, B, C, solid, sign,
-      plant, table, laptop, chair, dispenser, cardStack, poster, medkit, textTexture
+      plant, table, laptop, chair, dispenser, cardStack, poster, medkit, textTexture,
+      barrel, chest, torchWall
     } = ctx;
 
     /* Floor 1 */
@@ -42,6 +43,8 @@
     for (let i = 0; i < 7; i++) C(M(0xd9922e), 10 + i * 0.33, 1.02, -7 + rand(-0.25, 0.25), 0.28, 0.1);
     for (const p of [[-12, 13.8], [-4.2, 13.8], [4.2, 13.8], [12, 13.8], [-12, -13.8], [19, 13.8], [19, -8], [-12, -1]]) plant(p[0], 0, p[1], 1.1);
     dispenser(-9, 0, 14.4); dispenser(19.2, 0, 8);
+    torchWall(-6.2, 2.7, 14.95, Math.PI); torchWall(6.2, 2.7, 14.95, Math.PI);
+    barrel(17.6, 0, -5.6, 1.1); barrel(18.3, 0, -6.5, 0.95); chest(15.6, 0, 3.6, 0.5);
 
     // Poster dinding: disebar menghindari tumpukan Z-fighting (dulu 5 menumpuk di z=10),
     // posisi z menghindari jendela (±11, ±5.5, 0) & anak tangga lebar (z -4..8).

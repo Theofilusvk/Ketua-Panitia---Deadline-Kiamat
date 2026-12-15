@@ -10,7 +10,7 @@
     data: {
       endings: [],
       best: null,
-      settings: { sens: 1.0, lowFx: false, muted: false, tutorialSeen: false }
+      settings: { sens: 1.0, lowFx: false, muted: false, tutorialSeen: false, name: 'Ketua', volume: 0.7, renderDist: 1, keys: null }
     },
 
     load() {

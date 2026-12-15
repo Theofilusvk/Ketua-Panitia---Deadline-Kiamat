@@ -149,6 +149,7 @@
   function isEnemyActive(e) {
     const G = KP.Story.G;
     if (!e.alive) return false;
+    if (G.prologue) return false; // H-1: gedung sepi, musuh ikut libur
     if (e.onlyHorror && !G.horror) return false;
     if (e.kind === 'orb' && (!KP.Effects.meteorRock.visible || KP.Effects.getFireLevel() <= 0.15)) return false;
     return G.phase >= e.phaseMin;

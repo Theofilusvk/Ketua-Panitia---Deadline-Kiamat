@@ -12,7 +12,8 @@
   function build(ctx) {
     const {
       MAT, M, scene, addGeo, B, C, solid, collide, sign, flat, ramp,
-      plant, table, chair, poster, dispenser, medkit, cardStack, textTexture, makeCanvas, canvasTex, seats
+      plant, table, chair, poster, dispenser, medkit, cardStack, textTexture, makeCanvas, canvasTex, seats,
+      barrel, torchWall, pennants
     } = ctx;
 
     /* Floor 2 */
@@ -88,6 +89,9 @@
     sign(textTexture([['📦 TITIK EVAKUASI LOGISTIK', 44, '#2b1600']], { w: 640, h: 110, bg: '#ffd23f' }), 19.96, FH + 3.9, 10.5, 3.8, 0.65, -Math.PI / 2);
     for (const p of [[-13.5, 13.8], [13.5, 13.8], [-13.5, -13.8], [13.5, -13.8], [19, 9], [10.5, -9]]) plant(p[0], FH, p[1], 1.15);
     dispenser(8, FH, 14.4); dispenser(-13, FH, -9);
+    torchWall(-19.8, FH + 2.7, 2.7, Math.PI / 2); torchWall(19.8, FH + 2.7, 2.7, -Math.PI / 2);
+    pennants(-8.4, FH + 4.45, -9.35, 8.4, -9.35, 12, [0xff2f92, 0x2fd8ff, 0xffd02f, 0x8a4dff]);
+    barrel(9.2, FH, -6.5, 1);
     medkit(-13, FH, 4);
     [0, 1, 2, 3].forEach((p, i) => poster(p, -9 + i * 6, FH + 2.4, 14.96, Math.PI));
     poster(4, -19.96, FH + 2.4, -9, Math.PI / 2); poster(5, -19.96, FH + 2.4, 11.5, Math.PI / 2); poster(1, 19.96, FH + 2.4, -10, -Math.PI / 2);

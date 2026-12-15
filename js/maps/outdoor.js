@@ -12,7 +12,8 @@
      pohon, lampu jalan, Pos P3K outdoor, dan titik konten opsional. */
   function build(ctx) {
     const {
-      MAT, M, scene, addGeo, B, C, solid, collide, sign, flat, table, medkit, textTexture
+      MAT, M, scene, addGeo, B, C, solid, collide, sign, flat, table, medkit, textTexture,
+      barrel, chest, torchWall, pennants
     } = ctx;
 
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), M(0x528f4e));
@@ -135,6 +136,11 @@
 
     // Pos P3K outdoor (2 sisanya ditaruh slice lantai)
     medkit(-26, 0, 22);
+
+    // Aksen ala Kay Lousberg: umbul-umbul gerbang, obor pilar, barrel & peti
+    pennants(-7.0, 4.7, 67.6, 7.0, 67.6, 9, [0xffd23f, 0xff4f81, 0x38e8ff, 0x5df28a]);
+    torchWall(-7.2, 3.6, 67.0, Math.PI); torchWall(7.2, 3.6, 67.0, Math.PI);
+    barrel(30, 0, 20, 1.1); barrel(31, 0, 20.7, 1); chest(-33.5, 0, 17.5, 0.8);
 
     // Titik interaksi konten opsional kampus (dipakai main.js & minimap)
     ctx.out.SNACK_POS = V3(-38, 0, 17.6);  // depan Food Truck Katering Cadangan

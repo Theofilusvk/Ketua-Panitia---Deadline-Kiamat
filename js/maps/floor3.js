@@ -12,7 +12,8 @@
   function build(ctx) {
     const {
       MAT, M, scene, addGeo, B, C, solid, collide, sign, camBlockers,
-      plant, table, laptop, chair, dispenser, cardStack, poster, textTexture
+      plant, table, laptop, chair, dispenser, cardStack, poster, textTexture,
+      barrel, chest, torchWall
     } = ctx;
 
     /* Floor 3 */
@@ -85,6 +86,8 @@
     cardStack(18.2, F3, -13.4, 3); cardStack(-18, F3, 13, 3);
     for (const p of [[-19, 5], [-9, 5], [9, 13.8], [19, 13.8], [-12, -13.8], [19, 8]]) plant(p[0], F3, p[1]);
     dispenser(-12, F3, 14.4); dispenser(11, F3, 14.4);
+    torchWall(-6.85, F3 + 2.7, 11, Math.PI / 2); torchWall(6.85, F3 + 2.7, 11, -Math.PI / 2);
+    chest(4.6, F3, 9.8, -0.5); barrel(-16.5, F3, 13.2, 1);
     sign(textTexture([['BALKON', 70, '#38e8ff'], ['Awas: pemandangan bikin stres', 32]], { w: 512, h: 150 }), 0, F3 + 3.9, 8.32, 2.4, 0.7, Math.PI);
     poster(2, -19.96, F3 + 2.4, 2, Math.PI / 2); poster(5, 19.96, F3 + 2.4, 10, -Math.PI / 2); poster(0, -13, F3 + 2.4, 14.96, Math.PI); poster(3, 13.5, F3 + 2.4, 14.96, Math.PI);
     sign(textTexture([['⬇ KE LANTAI 2', 60]], { w: 512, h: 130, bg: '#7a2048' }), 19.96, F3 + 3.4, -9, 3, 0.76, -Math.PI / 2);

@@ -14,10 +14,16 @@
     const T = KP.Textures;
     const { MAT, M, posterTex, makeCanvas, canvasTex, textTexture } = T;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    let pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
-    renderer.setPixelRatio(pixelRatio);
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+    // Pixel-art look: render di resolusi internal separuh, di-upscale dengan
+    // image-rendering: pixelated (CSS) + tekstur NearestFilter.
+    let resScale = 0.5;
+    const applySize = () => renderer.setSize(
+      Math.max(2, Math.round(window.innerWidth * resScale)),
+      Math.max(2, Math.round(window.innerHeight * resScale)),
+      false
+    );
+    applySize();
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.domElement.id = 'game';
@@ -31,7 +37,7 @@
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      applySize();
     });
 
     const hemi = new THREE.HemisphereLight(0xffffff, 0x8a7766, 0.72);
@@ -73,6 +79,7 @@
       box: new THREE.BoxGeometry(1, 1, 1).toNonIndexed(),
       cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 12).toNonIndexed(),
       cone: new THREE.CylinderGeometry(0.34, 0.5, 1, 12).toNonIndexed(),
+      tri: new THREE.CylinderGeometry(0.3, 0.42, 1, 3).toNonIndexed(),
       ball: new THREE.SphereGeometry(0.5, 10, 8).toNonIndexed()
     };
     const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
@@ -248,6 +255,67 @@
       medkits.push({ pos: V3(x, y, z), cooldown: 0, mesh: g, box, ring });
     }
 
+    /* ---------- Prop ala Kay Lousberg: barrel, chest, obor dinding, umbul-umbul ---------- */
+    const torchFlames = [];
+    function barrel(x, y, z, s = 1) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.34 * s, 0.38 * s, 0.85 * s, 12), M(0x8a5a2b));
+      body.position.y = 0.42 * s;
+      body.castShadow = true;
+      const b1 = new THREE.Mesh(new THREE.TorusGeometry(0.36 * s, 0.035 * s, 6, 14), M(0x4a4a52));
+      b1.rotation.x = Math.PI / 2; b1.position.y = 0.28 * s;
+      const b2 = b1.clone(); b2.position.y = 0.6 * s;
+      g.add(body, b1, b2);
+      scene.add(g);
+      collide(x - 0.36 * s, x + 0.36 * s, z - 0.36 * s, z + 0.36 * s, y, y + 0.85 * s);
+      return g;
+    }
+    function chest(x, y, z, ry = 0) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.rotation.y = ry;
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.6), M(0x7a4a26));
+      base.position.y = 0.25; base.castShadow = true;
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.2, 0.64), M(0x8a5a2b));
+      lid.position.y = 0.58; lid.castShadow = true;
+      const band1 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.62), M(0x4a4a52));
+      band1.position.set(-0.28, 0.36, 0);
+      const band2 = band1.clone(); band2.position.x = 0.28;
+      const lock = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.06), M(0xf5c518));
+      lock.position.set(0, 0.44, 0.31);
+      g.add(base, lid, band1, band2, lock);
+      scene.add(g);
+      collide(x - 0.47, x + 0.47, z - 0.35, z + 0.35, y, y + 0.7);
+      return g;
+    }
+    function torchWall(x, y, z, ry = 0) {
+      const g = new THREE.Group();
+      g.position.set(x, y, z);
+      g.rotation.y = ry;
+      const br = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.5, 0.08), M(0x3a3a42));
+      br.position.set(0, -0.1, 0.12);
+      br.rotation.x = 0.5;
+      const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.07, 0.16, 8), M(0x4a4a52));
+      cup.position.set(0, 0.16, 0.24);
+      const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: T.fireTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+      flame.scale.set(0.7, 0.9, 1);
+      flame.position.set(0, 0.5, 0.24);
+      g.add(br, cup, flame);
+      scene.add(g);
+      torchFlames.push(flame);
+      return g;
+    }
+    function pennants(x1, y, z1, x2, z2, n, cols) {
+      const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+      const len = Math.hypot(x2 - x1, z2 - z1);
+      B(MAT.dark, mx, y + 0.18, mz, len, 0.03, 0.03, { ry: Math.atan2(-(z2 - z1), x2 - x1), cast: false });
+      for (let i = 0; i < n; i++) {
+        const t = (i + 0.5) / n;
+        addGeo('tri', M(cols[i % cols.length]), lerp(x1, x2, t), y - 0.08, lerp(z1, z2, t), 0.34, 0.36, 0.34, { rx: Math.PI, cast: false });
+      }
+    }
+
     /* ---------- Rakit konteks & panggil slice peta ---------- */
     const seats = [];
     const streetLamps = [];
@@ -259,6 +327,7 @@
       addGeo, B, C, solid, collide, sign,
       flat, ramp, camBlockers,
       plant, table, laptop, chair, dispenser, cardStack, poster, medkit,
+      barrel, chest, torchWall, pennants, torchFlames,
       seats, dispensers, medkits, streetLamps,
       out: {}
     };
@@ -273,10 +342,12 @@
 
     const out = ctx.out;
     Object.assign(World, {
-      renderer, scene, camera,
-      getPixelRatio: () => pixelRatio,
-      setPixelRatio(v) { pixelRatio = v; renderer.setPixelRatio(v); renderer.setSize(window.innerWidth, window.innerHeight); },
-      hemi, sun, stageLights, emergencyLights, fireLight, torch,
+      renderer, scene, camera, rd: 1,
+      getPixelRatio: () => resScale,
+      setPixelRatio(v) { resScale = v; applySize(); },
+      lowerQuality(f) { resScale = Math.max(0.3, resScale * f); applySize(); },
+      setRenderDistance(rd) { World.rd = rd; camera.far = 300 * rd; },
+      hemi, sun, stageLights, emergencyLights, fireLight, torch, torchFlames,
       staticMeshes, camBlockers, colliders,
       collide, blocked, groundHeight, tryMove,
       roofMat: out.roofMat, roofPatch: out.roofPatch, doors: out.doors,
