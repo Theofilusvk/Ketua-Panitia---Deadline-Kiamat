@@ -263,11 +263,11 @@
       out: {}
     };
 
-    KP.WorldMaps.building(ctx);
-    KP.WorldMaps.outdoor(ctx);
-    KP.WorldMaps.floor1(ctx);
-    KP.WorldMaps.floor2(ctx);
-    KP.WorldMaps.floor3(ctx);
+    KP.WorldMaps.building.build(ctx);
+    KP.WorldMaps.outdoor.build(ctx);
+    KP.WorldMaps.floor1.build(ctx);
+    KP.WorldMaps.floor2.build(ctx);
+    KP.WorldMaps.floor3.build(ctx);
 
     buildBatches();
 
