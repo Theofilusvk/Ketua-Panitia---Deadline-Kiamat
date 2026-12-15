@@ -304,6 +304,15 @@
         KP.UI.toggleMute();
         return;
       }
+      // Tutorial overlay: Escape = lewati, Enter/Space = lanjut, Backspace = kembali
+      const tutEl = $('tutorial');
+      if (tutEl && !tutEl.classList.contains('hidden')) {
+        if (e.repeat) return;
+        if (e.code === 'Escape') { KP.UI.tutSkip(); return; }
+        if (e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter') { e.preventDefault(); KP.UI.tutAdvance(); return; }
+        if (e.code === 'Backspace') { KP.UI.tutBack(); return; }
+        return;
+      }
       if (G.studio) {
         if (e.code === 'Escape' && !e.repeat) KP.UI.closeStudio();
         return;

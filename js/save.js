@@ -10,7 +10,7 @@
     data: {
       endings: [],
       best: null,
-      settings: { sens: 1.0, lowFx: false, muted: false }
+      settings: { sens: 1.0, lowFx: false, muted: false, tutorialSeen: false }
     },
 
     load() {

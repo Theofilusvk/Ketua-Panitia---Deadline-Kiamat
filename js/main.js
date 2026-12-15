@@ -880,6 +880,7 @@
     G.audienceCheer = false;
     $('start').classList.add('hidden');
     $('ending').classList.add('hidden');
+    $('tutorial').classList.add('hidden');
     $('hud').classList.remove('hidden');
     KP.Input.setCamMode(G.camMode || 'lock');
     KP.UI.syncMuteUI();
@@ -943,7 +944,11 @@
     KP.UI.init();
     KP.Input.init();
 
-    $('btnStart').addEventListener('click', beginPlay);
+    $('btnStart').addEventListener('click', () => {
+      // Tutorial dulu sebelum level pertama kali (kontrol + konten simple)
+      if (KP.Save && !KP.Save.data.settings.tutorialSeen) KP.UI.openTutorial('start', true);
+      else beginPlay();
+    });
     $('btnAgain').addEventListener('click', () => { resetGame(); beginPlay(); });
 
     resetGame();

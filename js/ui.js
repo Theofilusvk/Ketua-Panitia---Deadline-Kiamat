@@ -496,12 +496,14 @@
     const G = KP.Story.G;
     const btn = $('btnCamMode');
     if (btn) {
-      const labels = {
-        lock: '🔒 Lock View [C]',
-        orbit: '🔄 Free Orbit [C]',
-        fps: '👁 FPS [V]'
+      const labels = { lock: '🔒', orbit: '🔄', fps: '👁' };
+      const titles = {
+        lock: 'Lock View (Auto-Follow) [C]',
+        orbit: 'Free Orbit (Pointer Lock) [C]',
+        fps: 'First-Person (FPS) [V]'
       };
       btn.textContent = labels[G.camMode] || labels.lock;
+      btn.title = titles[G.camMode] || titles.lock;
       btn.classList.toggle('active', G.camMode === 'lock');
     }
     document.querySelectorAll('.cam-btn').forEach(b => {
@@ -511,7 +513,7 @@
 
   function syncMuteUI() {
     const muted = KP.Audio.isMuted();
-    if ($('btnMute')) $('btnMute').textContent = muted ? '🔇 [M]' : '🔊 [M]';
+    if ($('btnMute')) $('btnMute').textContent = muted ? '🔇' : '🔊';
     if ($('btnPauseMute')) $('btnPauseMute').textContent = muted ? '🔇 Suara: Mati' : '🔊 Suara: Nyala';
   }
 
@@ -551,6 +553,92 @@
       el2.innerHTML = `<b>Koleksi ending:</b> ${icons}` +
         (d.best ? ` · <b>Rekor:</b> Ending ${d.best.ending} (Hype ${Math.round(d.best.hype)})` : '');
     }
+  }
+
+  /* ---------- Tutorial sebelum masuk level (3 halaman simple) ---------- */
+  const TUT_PAGES = [
+    {
+      tag: 'TUTORIAL 1/3 · KONTROL',
+      title: '🕹️ Kontrol Gerakan',
+      body: '<div class="tut-keys">' +
+        '<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Gerak / stir kendaraan</span>' +
+        '<span><kbd>Shift</kbd> Lari / turbo</span>' +
+        '<span><kbd>E</kbd> Interaksi · naik/turun kendaraan</span>' +
+        '<span><kbd>Space</kbd>/<kbd>J</kbd> Serang toa / klakson</span>' +
+        '<span><kbd>F</kbd> Hadapkan kamera ke target misi</span>' +
+        '<span><kbd>C</kbd> Kamera Lock ↔ Orbit · <kbd>V</kbd> FPS</span>' +
+        '<span><kbd>Q</kbd>/<kbd>R</kbd> Putar kamera manual</span>' +
+        '<span><kbd>P</kbd> Jeda · <kbd>M</kbd> Suara</span>' +
+        '<span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Pilih opsi dialog</span>' +
+        '<span>📱 Sentuh: joystick kiri · geser kanan · tombol aksi</span>' +
+        '</div>'
+    },
+    {
+      tag: 'TUTORIAL 2/3 · ISI LAYAR',
+      title: '🎯 Isi Layar (Simple!)',
+      body: '<ul class="tut-list">' +
+        '<li>📋 <b>Objectives</b> (kiri atas) — daftar quest: ▶ misi aktif, ✔ selesai.</li>' +
+        '<li>🧭 <b>Hint arah</b> muncul di bawah quest saat harus pindah lantai.</li>' +
+        '<li>📊 <b>Stat</b> (kiri bawah) — ❤️ HP · 🧠 Sanity · 🔥 Hype · 🎪 Panggung · ⚡ Stamina. Menentukan ending-mu!</li>' +
+        '<li>🔔 <b>Notifikasi</b> (kanan atas) — catatan event &amp; reward.</li>' +
+        '<li>🗺️ <b>Minimap</b> (kanan bawah) — ★ = target quest, ? = side quest kampus.</li>' +
+        '<li>🕐 <b>Jam</b> (tengah atas) — acara berjalan 08.00–17.00. Selesaikan sebelum kiamat!</li>' +
+        '</ul>'
+    },
+    {
+      tag: 'TUTORIAL 3/3 · PENTING',
+      title: '🎪 Hal yang Perlu Tahu',
+      body: '<ul class="tut-list">' +
+        '<li>☕ <b>Dispenser</b> &amp; 🩹 <b>Pos P3K</b> — pulihkan HP/Sanity saat capek (ring hijau = siap).</li>' +
+        '<li>🚗 <b>Kendaraan</b> di area parkir — tekan E untuk naik; bisa menabrak musuh!</li>' +
+        '<li>🌮 <b>Side quest kampus</b> (tanda ?) — bonus Hype/Sanity, tidak memblokir misi utama.</li>' +
+        '<li>📦 <b>Evakuasi kardus</b> saat banjir — angkat &amp; taruh di titik kuning.</li>' +
+        '<li>👻 Di fase gelap… ada yang berbisik. Jangan terlalu dekat dengan yang penunggu.</li>' +
+        '<li>🏆 <b>4 ending</b> menunggu — rekor &amp; koleksi tersimpan otomatis.</li>' +
+        '</ul>'
+    }
+  ];
+
+  let tutPage = 0, tutFrom = 'start', tutAuto = false;
+
+  function renderTut() {
+    const p = TUT_PAGES[tutPage];
+    $('tutTag').textContent = p.tag;
+    $('tutTitle').textContent = p.title;
+    $('tutBody').innerHTML = p.body;
+    $('tutPrev').classList.toggle('hidden', tutPage === 0);
+    $('tutNext').textContent = tutPage === TUT_PAGES.length - 1 ? '🎪 MULAI ACARA' : 'Lanjut ▶';
+  }
+
+  function openTutorial(from, autoStart) {
+    tutFrom = from || 'start';
+    tutAuto = !!autoStart;
+    tutPage = 0;
+    renderTut();
+    $('tutorial').classList.remove('hidden');
+    if (tutFrom === 'pause') togglePause(false);
+    anim({ targets: document.querySelector('.tut-card'), scale: [0.94, 1], opacity: [0, 1], duration: 260, easing: 'easeOutBack' });
+  }
+
+  function finishTutorial() {
+    $('tutorial').classList.add('hidden');
+    if (KP.Save) KP.Save.setSetting('tutorialSeen', true);
+    if (tutAuto && tutFrom === 'start') KP.Main.beginPlay();
+  }
+
+  function tutAdvance() {
+    KP.Audio.click();
+    if (tutPage < TUT_PAGES.length - 1) { tutPage++; renderTut(); }
+    else finishTutorial();
+  }
+
+  function tutBack() {
+    if (tutPage > 0) { tutPage--; renderTut(); KP.Audio.click(); }
+  }
+
+  function tutSkip() {
+    KP.Audio.click();
+    finishTutorial();
   }
 
   function togglePause(force) {
@@ -887,6 +975,11 @@
     $('btnMute').addEventListener('click', () => { KP.Audio.init(); toggleMute(); });
 
     $('btnResume').addEventListener('click', () => { KP.Audio.click(); togglePause(false); });
+    $('btnTut').addEventListener('click', () => { KP.Audio.init(); KP.Audio.click(); openTutorial('start'); });
+    $('btnPauseTut').addEventListener('click', () => { KP.Audio.click(); openTutorial('pause'); });
+    $('tutPrev').addEventListener('click', tutBack);
+    $('tutNext').addEventListener('click', tutAdvance);
+    $('tutSkip').addEventListener('click', tutSkip);
     $('btnPauseMute').addEventListener('click', () => { KP.Audio.init(); toggleMute(); });
     $('btnPauseStudio').addEventListener('click', () => { KP.Audio.click(); openStudio('play'); });
     $('btnLowFx').addEventListener('click', () => {
@@ -942,6 +1035,7 @@
       openDialog, finishTyping, updateDialog, chooseOption, closeDialog,
       drawMinimap, updateHUD,
       syncCamModeUI, syncMuteUI, togglePause, toggleMute, syncLowFxUI, renderRecords,
+      openTutorial, tutAdvance, tutBack, tutSkip,
       openStudio, closeStudio
     });
   }

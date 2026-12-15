@@ -32,10 +32,10 @@
     </div>
 
     <div id="hudActions">
-      <button id="btnCamMode" class="hud-pill active" title="Ganti mode kamera [C]">🔒 Lock View [C]</button>
-      <button id="btnFocus" class="hud-pill" title="Hadapkan kamera ke target misi [F]">🎯 [F]</button>
-      <button id="btnPause" class="hud-pill" title="Menu Jeda & Pengaturan [P]">⏸ [P]</button>
-      <button id="btnMute" class="hud-pill" title="Suara [M]">🔊 [M]</button>
+      <button id="btnCamMode" class="hud-pill active" title="Ganti mode kamera [C]">🔒</button>
+      <button id="btnFocus" class="hud-pill" title="Hadapkan kamera ke target misi [F]">🎯</button>
+      <button id="btnPause" class="hud-pill" title="Menu Jeda & Pengaturan [P]">⏸</button>
+      <button id="btnMute" class="hud-pill" title="Suara [M]">🔊</button>
     </div>
 
     <div id="stats" class="panel">
@@ -46,12 +46,6 @@
       <div class="bar"><label><span>🎪 Kondisi Panggung</span><span id="vStage"></span></label><div><i id="fStage"></i></div></div>
       <div class="bar"><label><span>⚡ Stamina Lari</span><span id="vStam"></span></label><div><i id="fStam"></i></div></div>
       <div id="buffBadge" class="hidden">☕ Kafein Boost · Stamina Kebal (<span id="vBuff">0</span>d)</div>
-    </div>
-
-    <div id="keys" class="panel">
-      <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> gerak · <kbd>Shift</kbd> lari · <kbd>E</kbd> interaksi/kendaraan<br>
-      <kbd>Space</kbd>/<kbd>J</kbd> serang toa / klakson · <kbd>F</kbd> hadap target misi · <kbd>C</kbd> Lock View / Orbit · <kbd>V</kbd> FPS<br>
-      <kbd>Q</kbd><kbd>R</kbd> putar manual · <kbd>P</kbd> jeda · <kbd>M</kbd> suara
     </div>
 
     <div id="vehicleHud" class="panel hidden">
@@ -114,6 +108,7 @@
       </div>
       <div class="pause-btns">
         <button id="btnResume" class="big small-btn">▶ Lanjutkan</button>
+        <button id="btnPauseTut" class="sec-btn">📖 Tutorial</button>
         <button id="btnPauseMute" class="sec-btn">🔊 Suara: Nyala</button>
         <button id="btnPauseStudio" class="sec-btn">🎨 Modeler Studio 3D</button>
         <button id="btnPauseRestart" class="sec-btn danger">↻ Ulang Dari Awal</button>
@@ -176,6 +171,7 @@
     </div>
     <div class="start-actions">
       <button class="big" id="btnStart">▶ MULAI ACARA</button>
+      <button class="sec-big" id="btnTut">📖 Tutorial</button>
       <button class="sec-big" id="btnOpenStudio">🎨 Modeler Studio 3D</button>
     </div>
     <div id="records" class="records hidden"></div>
@@ -191,6 +187,19 @@
     <div id="eRecords" class="records"></div>
     <div id="eLog"></div>
     <button class="big" id="btnAgain">↻ Main Lagi</button>
+  </div>
+
+  <div id="tutorial" class="screen hidden">
+    <div class="tut-card panel">
+      <div class="tut-tag" id="tutTag"></div>
+      <h2 id="tutTitle"></h2>
+      <div id="tutBody"></div>
+      <div class="tut-nav">
+        <button id="tutPrev" class="sec-btn">◀ Kembali</button>
+        <button id="tutSkip" class="sec-btn">Lewati ✕</button>
+        <button id="tutNext" class="big small-btn">Lanjut ▶</button>
+      </div>
+    </div>
   </div>
 
   <div id="touchUI" class="hidden">

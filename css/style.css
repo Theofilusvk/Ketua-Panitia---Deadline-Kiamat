@@ -38,11 +38,11 @@ canvas#game {
 }
 
 .panel {
-  background: var(--panel);
-  border: 2px solid var(--line);
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
-  backdrop-filter: blur(6px);
+  background: rgba(9, 13, 26, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(4px);
 }
 
 /* HUD */
@@ -57,37 +57,37 @@ canvas#game {
   position: absolute;
   top: 14px;
   left: 14px;
-  width: 312px;
-  padding: 12px 14px;
+  width: 252px;
+  padding: 10px 12px;
 }
 
 #quest .ph {
-  font-size: 11px;
+  font-size: 10px;
   letter-spacing: 1.5px;
   color: var(--cyan);
   font-weight: bold;
 }
 
 #quest h3 {
-  font-size: 16px;
+  font-size: 13px;
   color: var(--yellow);
-  margin: 5px 0 3px;
+  margin: 3px 0 2px;
 }
 
 #quest p {
-  font-size: 13px;
-  line-height: 1.4;
-  color: #d9def5;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #b6bdd9;
 }
 
 #quest ul {
   list-style: none;
-  margin-top: 7px;
-  font-size: 12px;
+  margin-top: 5px;
+  font-size: 11px;
 }
 
 #quest li {
-  padding: 2px 0;
+  padding: 1px 0;
   color: #9aa3c7;
 }
 
@@ -127,29 +127,29 @@ canvas#game {
   top: 14px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 6px 24px 8px;
+  padding: 4px 16px 6px;
   text-align: center;
-  min-width: 196px;
+  min-width: 150px;
 }
 
 #time {
-  font-size: 30px;
+  font-size: 22px;
   font-weight: bold;
   font-variant-numeric: tabular-nums;
   letter-spacing: 2px;
 }
 
 #phaseName {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--yellow);
   letter-spacing: 0.8px;
 }
 
 #dayline {
-  height: 4px;
+  height: 3px;
   background: #2b3256;
   border-radius: 4px;
-  margin-top: 5px;
+  margin-top: 3px;
   overflow: hidden;
 }
 
@@ -159,26 +159,29 @@ canvas#game {
   background: linear-gradient(90deg, var(--yellow), var(--pink));
 }
 
-/* Quick HUD Action Pills */
+/* Quick HUD Action Pills — toolbar tengah bawah (ikon saja) */
 #hudActions {
   position: absolute;
-  top: 96px;
+  bottom: 14px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  gap: 7px;
+  gap: 8px;
   pointer-events: auto;
-  flex-wrap: wrap;
-  justify-content: center;
 }
 
 .hud-pill {
-  background: rgba(16, 20, 38, 0.88);
+  width: 42px;
+  height: 42px;
+  background: rgba(9, 13, 26, 0.78);
   color: #e2e7ff;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  border-radius: 20px;
-  padding: 5px 12px;
-  font: bold 11px 'Trebuchet MS', sans-serif;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  padding: 0;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   transition: transform 0.14s, border-color 0.14s, background 0.14s;
 }
@@ -196,10 +199,10 @@ canvas#game {
 
 #stats {
   position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 262px;
-  padding: 10px 14px;
+  left: 14px;
+  bottom: 14px;
+  width: 216px;
+  padding: 8px 10px;
 }
 
 #stats.low-sanity, #stats.low-hp {
@@ -209,22 +212,22 @@ canvas#game {
 
 #statDeltas {
   position: absolute;
-  top: 100%;
+  bottom: 100%;
   right: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 4px;
-  margin-top: 6px;
+  margin-bottom: 6px;
   pointer-events: none;
 }
 
 .stat-delta {
   background: rgba(10, 12, 26, 0.92);
-  border: 1.5px solid var(--yellow);
-  border-radius: 12px;
-  padding: 3px 10px;
-  font-size: 12px;
+  border: 1px solid var(--yellow);
+  border-radius: 10px;
+  padding: 2px 8px;
+  font-size: 11px;
   font-weight: bold;
   white-space: nowrap;
 }
@@ -240,18 +243,18 @@ canvas#game {
 }
 
 .bar {
-  margin: 4px 0;
+  margin: 3px 0;
 }
 
 .bar label {
   display: flex;
   justify-content: space-between;
-  font-size: 11.5px;
+  font-size: 10px;
   font-weight: bold;
 }
 
 .bar div {
-  height: 9px;
+  height: 6px;
   background: #262c4c;
   border-radius: 8px;
   overflow: hidden;
@@ -276,27 +279,27 @@ canvas#game {
 #vehicleHud {
   position: absolute;
   left: 50%;
-  bottom: 16px;
+  bottom: 66px;
   transform: translateX(-50%);
-  padding: 8px 18px;
+  padding: 6px 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
   border-color: var(--cyan);
 }
-#vehicleHud b { color: var(--yellow); font-size: 13px; }
-#vehicleHud span { font-size: 20px; font-weight: bold; color: var(--cyan); font-variant-numeric: tabular-nums; }
-#vehicleHud small { font-size: 11px; color: #c5cbe8; }
+#vehicleHud b { color: var(--yellow); font-size: 12px; }
+#vehicleHud span { font-size: 16px; font-weight: bold; color: var(--cyan); font-variant-numeric: tabular-nums; }
+#vehicleHud small { font-size: 10px; color: #c5cbe8; }
 
 #buffBadge {
-  margin-top: 7px;
-  padding: 4px 8px;
+  margin-top: 5px;
+  padding: 3px 7px;
   border-radius: 8px;
   background: rgba(255, 210, 63, 0.18);
   border: 1px solid var(--yellow);
   color: var(--yellow);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: bold;
   text-align: center;
 }
@@ -305,27 +308,27 @@ canvas#game {
   position: absolute;
   right: 14px;
   bottom: 14px;
-  padding: 8px;
+  padding: 6px;
   display: flex;
-  gap: 8px;
+  gap: 6px;
 }
 
 #floors {
   display: flex;
   flex-direction: column-reverse;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
 }
 
 #floors span {
-  width: 34px;
-  height: 30px;
-  border-radius: 8px;
+  width: 30px;
+  height: 26px;
+  border-radius: 7px;
   background: #262c4c;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: 11px;
   font-weight: bold;
   color: #7d86ad;
 }
@@ -342,16 +345,6 @@ canvas#game {
   background: #0a0d1c;
 }
 
-#keys {
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
-  padding: 8px 12px;
-  font-size: 11px;
-  color: #c5cbe8;
-  line-height: 1.75;
-}
-
 kbd {
   display: inline-block;
   background: #fff;
@@ -364,10 +357,10 @@ kbd {
 #prompt {
   position: absolute;
   left: 50%;
-  bottom: 20%;
+  bottom: 26%;
   transform: translateX(-50%);
-  padding: 9px 18px;
-  font-size: 15px;
+  padding: 6px 14px;
+  font-size: 13px;
   font-weight: bold;
   white-space: nowrap;
   border-color: var(--yellow);
@@ -375,24 +368,23 @@ kbd {
 
 #toasts {
   position: absolute;
-  left: 50%;
-  top: 138px;
-  transform: translateX(-50%);
+  right: 14px;
+  top: 14px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  width: min(560px, 90vw);
+  align-items: flex-end;
+  gap: 5px;
+  width: min(360px, 46vw);
 }
 
 .toast {
-  background: var(--panel);
-  border: 2px solid var(--yellow);
-  border-radius: 20px;
-  padding: 7px 16px;
-  font-size: 13px;
-  text-align: center;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  background: rgba(9, 13, 26, 0.82);
+  border: 1px solid var(--yellow);
+  border-radius: 12px;
+  padding: 5px 11px;
+  font-size: 11.5px;
+  text-align: right;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 #banner {
@@ -972,18 +964,94 @@ kbd {
 }
 
 @media (max-width: 900px), (max-height: 620px) {
-  #quest { width: 240px; }
-  #quest ul { font-size: 10.5px; line-height: 1.35; }
-  #keys { display: none; }
-  #stats { width: 188px; }
-  #clock { top: auto; bottom: 14px; left: 14px; transform: none; min-width: 150px; }
-  #hudActions { top: 14px; }
-  #minimap { width: 140px; height: 109px; }
+  #quest { width: 216px; }
+  #quest ul { font-size: 10px; line-height: 1.3; }
+  #quest p { display: none; }
+  #stats { width: 172px; padding: 6px 8px; }
+  #toasts { top: 58px; right: 12px; width: min(250px, 42vw); }
+  #clock { min-width: 132px; padding: 3px 12px 5px; }
+  #time { font-size: 18px; }
+  #minimap { width: 150px; height: 117px; }
   #portrait { display: none; }
   #dtext { font-size: 14px; }
   .cam-modes { grid-template-columns: 1fr; }
   .studio-drawer { top: auto; max-height: 48vh; width: calc(100vw - 32px); }
   .studio-hint { display: none; }
+}
+
+/* Tutorial overlay (sebelum masuk level) */
+#tutorial {
+  background: rgba(5, 7, 16, 0.78);
+  backdrop-filter: blur(5px);
+}
+
+.tut-card {
+  width: min(640px, 95vw);
+  padding: 22px 26px;
+  text-align: left;
+  border-color: var(--yellow);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+
+.tut-tag {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--cyan);
+  font-weight: bold;
+}
+
+.tut-card h2 {
+  color: var(--yellow);
+  margin: 4px 0 14px;
+  font-size: 24px;
+}
+
+#tutBody {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #dfe4f8;
+}
+
+.tut-keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.tut-keys span {
+  background: rgba(255, 255, 255, 0.06);
+  padding: 6px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.tut-list {
+  margin: 0;
+  padding: 0 0 0 4px;
+  list-style: none;
+}
+
+.tut-list li {
+  margin: 7px 0;
+}
+
+.tut-list b { color: var(--yellow); }
+
+.tut-nav {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.tut-nav .big {
+  font-size: 15px;
+  padding: 9px 22px;
+}
+
+@media (max-width: 620px) {
+  .tut-keys { grid-template-columns: 1fr; }
 }
 
 /* Touch controls (mobile — item 7) */
