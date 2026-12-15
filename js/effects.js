@@ -146,7 +146,7 @@
       if (!water.visible) return;
       water.position.y = waterLevel;
       waterAcc += dt;
-      if (waterAcc < 0.033) return;
+      if (waterAcc < 0.06) return; // item 10: normal vertex dihitung lebih jarang (16 fps)
       waterAcc = 0;
       const p = waterGeo.attributes.position;
       for (let i = 0; i < p.count; i++) {

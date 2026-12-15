@@ -117,6 +117,7 @@
       hitCd: 0,
       phaseMin: cfg.phaseMin || 1,
       onlyHorror: !!cfg.onlyHorror,
+      campus: !!cfg.campus,
       hpBar,
       alive: true,
       respawnT: 0
@@ -131,12 +132,12 @@
 
   function init() {
     shockGeo = new THREE.TorusGeometry(0.95, 0.08, 8, 28);
-    spawnEnemy({ id: 'calo1', kind: 'calo', name: 'Oknum Calo Tiket', home: [12, 0, 32], maxHp: 80, speed: 3.4, dmg: 14 });
-    spawnEnemy({ id: 'calo2', kind: 'calo', name: 'Pengacau Taman', home: [-28, 0, 34], maxHp: 80, speed: 3.4, dmg: 14 });
-    spawnEnemy({ id: 'calo3', kind: 'calo', name: 'Preman Gerbang', home: [6, 0, 56], maxHp: 90, speed: 3.6, dmg: 15 });
+    spawnEnemy({ id: 'calo1', kind: 'calo', name: 'Oknum Calo Tiket', home: [12, 0, 32], maxHp: 80, speed: 3.4, dmg: 14, campus: true });
+    spawnEnemy({ id: 'calo2', kind: 'calo', name: 'Pengacau Taman', home: [-28, 0, 34], maxHp: 80, speed: 3.4, dmg: 14, campus: true });
+    spawnEnemy({ id: 'calo3', kind: 'calo', name: 'Preman Gerbang', home: [6, 0, 56], maxHp: 90, speed: 3.6, dmg: 15, campus: true });
 
-    spawnEnemy({ id: 'drone1', kind: 'drone', name: 'Drone Sponsor Liar', home: [-36, 0, -10], maxHp: 60, speed: 4.3, dmg: 12, aggroRange: 19 });
-    spawnEnemy({ id: 'drone2', kind: 'drone', name: 'Drone Paparazzi', home: [38, 0, -8], maxHp: 60, speed: 4.3, dmg: 12, aggroRange: 19 });
+    spawnEnemy({ id: 'drone1', kind: 'drone', name: 'Drone Sponsor Liar', home: [-36, 0, -10], maxHp: 60, speed: 4.3, dmg: 12, aggroRange: 19, campus: true });
+    spawnEnemy({ id: 'drone2', kind: 'drone', name: 'Drone Paparazzi', home: [38, 0, -8], maxHp: 60, speed: 4.3, dmg: 12, aggroRange: 19, campus: true });
 
     spawnEnemy({ id: 'meteorOrb', kind: 'orb', name: 'Bara Api Meteor', home: [12, 10, -8], maxHp: 90, speed: 2.8, dmg: 16, phaseMin: 2, aggroRange: 11 });
 
@@ -201,6 +202,7 @@
 
     if (e.hp <= 0) {
       e.alive = false;
+      if (e.campus) G.outdoorWins = (G.outdoorWins || 0) + 1; // hitung untuk misi gerbang (item 3)
       e.respawnT = e.onlyHorror ? 9999 : 28;
       e.root.visible = false;
       e.hpBar.sp.visible = false;
@@ -211,6 +213,19 @@
       KP.UI.toast(`💥 ${e.name} berhasil diatasi! ▲ +6 Hype`);
       spawnShockwave(e.pos, 0xffd23f, 2.5);
     }
+  }
+
+  /* Item 9: garis pandang sederhana — ray-march collider dinding agar
+     serangan toa tidak tembus tembok. */
+  function hasLOS(fromX, fromZ, fromY, toX, toZ) {
+    const dx = toX - fromX, dz = toZ - fromZ;
+    const dist = Math.hypot(dx, dz);
+    const steps = Math.max(1, Math.ceil(dist / 0.45));
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      if (KP.World.blocked(fromX + dx * t, fromZ + dz * t, fromY + 1.75, 0.05)) return false;
+    }
+    return true;
   }
 
   function playerAttack() {
@@ -241,7 +256,7 @@
       if (!isEnemyActive(e)) continue;
       if (Math.abs(e.pos.y - player.pos.y) > 2.2) continue;
       const d = Math.hypot(e.pos.x - forwardPos.x, e.pos.z - forwardPos.z);
-      if (d <= range) {
+      if (d <= range && hasLOS(player.pos.x, player.pos.z, player.pos.y, e.pos.x, e.pos.z)) {
         damageEnemy(e, dmg, player.pos, 7.5);
         hits++;
       }
@@ -299,34 +314,61 @@
     if (downDialogOpen) return;
     downDialogOpen = true;
     if (G.vehicle) KP.Vehicles.forceExit();
+    // Item 5: pemulihan P3K dibatasi — bangkit ke-1 penuh, ke-2 lebih mahal,
+    // setelah itu hanya UGD atau memaksakan diri dengan HP kecil.
+    const used = G.revives || 0;
+    const left = Math.max(0, 2 - used);
+    const healAmt = used === 0 ? 75 : 50;
+    const hypeCost = used === 0 ? 8 : 14;
+    const choices = [];
+    if (left > 0) {
+      choices.push({
+        tag: 'pro',
+        text: `Dirawat di Pos P3K terdekat (Pulihkan ${healAmt} HP, -${hypeCost} Hype) & lanjutkan acara! — sisa bangkit: ${left}`,
+        action: () => {
+          downDialogOpen = false;
+          G.revives = used + 1;
+          G.hp = healAmt;
+          G.invuln = 2.0;
+          G.hype = clamp(G.hype - hypeCost, 0, 100);
+          KP.NPCs.player.pos.set(-11, 0, 10.5);
+          KP.Audio.heal();
+          KP.UI.showStatDeltas([[healAmt, 'HP'], [-hypeCost, 'Hype']]);
+          KP.UI.toast(`🩹 Pulih di Pos P3K Lobby! Sisa bangkit: ${left - 1}`);
+        }
+      });
+    }
+    choices.push({
+      tag: 'nekat',
+      text: left > 0 ? 'Menyerah dan langsung dibawa ke UGD (Ending B).' : 'Paksa terus berjalan dengan 20 HP & -15 Hype (tanpa tandu).',
+      action: () => {
+        downDialogOpen = false;
+        if (left > 0) {
+          KP.Main.endGame('B');
+        } else {
+          G.hp = 20;
+          G.invuln = 2.0;
+          G.hype = clamp(G.hype - 15, 0, 100);
+          KP.Audio.bad();
+          KP.UI.showStatDeltas([[20, 'HP'], [-15, 'Hype']]);
+          KP.UI.toast('🥴 Kamu dipaksakan berdiri oleh panitia. Jangan tumbang lagi!');
+        }
+      }
+    });
+    if (left <= 0) {
+      choices.push({
+        tag: 'pro',
+        text: 'Menyerah sepenuhnya — dibawa ke UGD (Ending B).',
+        action: () => { downDialogOpen = false; KP.Main.endGame('B'); }
+      });
+    }
     KP.UI.openDialog({
       who: 'konsumsi',
-      speaker: { name: 'Tim Medis Kampus', role: 'Darah Habis (Anti-1-Shot Recovery)' },
-      text: 'Kamu tumbang kelelahan karena serangan bertubi-tubi! Tim P3K sudah siap dengan tandu dan minyak kayu putih. Pilih tindakan:',
-      choices: [
-        {
-          tag: 'pro',
-          text: 'Dirawat di Pos P3K terdekat (Pulihkan 75 HP, -8 Hype) & lanjutkan acara!',
-          action: () => {
-            downDialogOpen = false;
-            G.hp = 75;
-            G.invuln = 2.0;
-            G.hype = clamp(G.hype - 8, 0, 100);
-            KP.NPCs.player.pos.set(-11, 0, 10.5);
-            KP.Audio.heal();
-            KP.UI.showStatDeltas([[75, 'HP'], [-8, 'Hype']]);
-            KP.UI.toast('🩹 Pulih di Pos P3K Lobby! Lanjutkan tugasmu, Ketua!');
-          }
-        },
-        {
-          tag: 'nekat',
-          text: 'Menyerah dan langsung dibawa ke UGD (Ending B).',
-          action: () => {
-            downDialogOpen = false;
-            KP.Main.endGame('B');
-          }
-        }
-      ]
+      speaker: { name: 'Tim Medis Kampus', role: 'Darah Habis (Sisa Bangkit: ' + left + ')' },
+      text: left > 0
+        ? 'Kamu tumbang kelelahan! Tim P3K siap dengan tandu dan minyak kayu putih — tapi stoknya tinggal untuk ' + left + ' kali bangkit lagi. Pilih tindakan:'
+        : 'Stok tandu habis. Tidak ada lagi yang bisa dirawat — hanya UGD, atau memaksakan diri dengan luka. Pilih tindakan:',
+      choices
     });
   }
 
@@ -484,7 +526,8 @@
 
       if (e.ch && vis && dist < 45) e.ch.animate(dt, t);
       if (e.drone) {
-        e.drone.g.position.y = e.home[1] + Math.sin(t * 3.5 + e.home[0]) * 0.16;
+        // Item 9: drone melayang lebih tinggi — tak lagi mudah ditabrak kendaraan darat
+        e.drone.g.position.y = e.home[1] + 1.35 + Math.sin(t * 3.5 + e.home[0]) * 0.16;
         e.drone.rotors.forEach(r => (r.rotation.z += dt * 18));
       }
       if (e.orb) {

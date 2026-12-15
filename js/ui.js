@@ -311,17 +311,18 @@
     }
   }
 
-  function drawMinimap() {
-    const G = KP.Story.G, { npcs, player } = KP.NPCs, { meteorRock, getWaterLevel } = KP.Effects;
-    const mm = $('minimap').getContext('2d');
-    const outdoors = Math.abs(player.pos.x) > 20.5 || Math.abs(player.pos.z) > 15.5;
-    const f = floorOf(player.pos.y + 0.3);
-    mm.clearRect(0, 0, 400, 312);
-
-    if (outdoors) {
+  /* ---------- Minimap: latar statis di-cache per lantai (item 10) ---------- */
+  const mapCache = {};
+  function mapBg(kind) {
+    if (mapCache[kind]) return mapCache[kind];
+    const cv = document.createElement('canvas');
+    cv.width = 400; cv.height = 312;
+    const g = cv.getContext('2d');
+    const horror = kind.charAt(kind.length - 1) === 'H';
+    if (kind.charAt(0) === 'o') {
       const S = 2.35, X = x => 200 + x * S, Z = z => 132 + z * S;
-      const R = (x1, z1, x2, z2, col) => { mm.fillStyle = col; mm.fillRect(X(x1), Z(z1), (x2 - x1) * S, (z2 - z1) * S); };
-      R(-70, -54, 70, 74, G.horror ? '#151822' : '#2d5736');
+      const R = (x1, z1, x2, z2, col) => { g.fillStyle = col; g.fillRect(X(x1), Z(z1), (x2 - x1) * S, (z2 - z1) * S); };
+      R(-70, -54, 70, 74, horror ? '#151822' : '#2d5736');
       R(-58, 24, 58, 34, '#363b4a');
       R(-43, -34, 43, -25, '#363b4a');
       R(-44, -34, -34, 34, '#363b4a');
@@ -330,15 +331,66 @@
       R(25, 8, 49, 22, '#242836');
       R(-49, 8, -25, 22, '#376a3f');
       // Plaza & fountain
-      mm.fillStyle = '#7e8394';
-      mm.beginPath(); mm.arc(X(0), Z(48), 11 * S, 0, 7); mm.fill();
-      mm.fillStyle = '#38e8ff';
-      mm.beginPath(); mm.arc(X(0), Z(48), 3.6 * S, 0, 7); mm.fill();
+      g.fillStyle = '#7e8394';
+      g.beginPath(); g.arc(X(0), Z(48), 11 * S, 0, 7); g.fill();
+      g.fillStyle = '#38e8ff';
+      g.beginPath(); g.arc(X(0), Z(48), 3.6 * S, 0, 7); g.fill();
       // Main Campus Building
       R(-20, -15, 20, 15, '#465285');
-      mm.strokeStyle = '#ffd23f'; mm.lineWidth = 2; mm.strokeRect(X(-20), Z(-15), 40 * S, 30 * S);
-      mm.fillStyle = '#fff'; mm.font = 'bold 13px sans-serif'; mm.textAlign = 'center'; mm.textBaseline = 'middle';
-      mm.fillText('GEDUNG', X(0), Z(0));
+      g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.strokeRect(X(-20), Z(-15), 40 * S, 30 * S);
+      g.fillStyle = '#fff'; g.font = 'bold 13px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('GEDUNG', X(0), Z(0));
+    } else {
+      const fl = parseInt(kind.charAt(1), 10);
+      const S = 9.5, X = x => 200 + x * S, Z = z => 156 + z * S;
+      const R = (x1, z1, x2, z2, col, label) => {
+        g.fillStyle = col; g.fillRect(X(x1), Z(z1), (x2 - x1) * S, (z2 - z1) * S);
+        if (label) {
+          g.fillStyle = '#fff'; g.font = 'bold 16px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText(label, X((x1 + x2) / 2), Z((z1 + z2) / 2));
+        }
+      };
+      R(-20, -15, 20, 15, horror ? '#241024' : '#2b355f');
+      if (fl === 1) {
+        R(-20, -4, -14.5, 8, '#a8743f', '▲');
+        R(10, -4, 19, 7, '#6b5330', 'Konsumsi');
+        R(-11, -13, 11, -10, '#365d78', 'Booth');
+        R(4.6, 10.3, 9.4, 11.7, '#365d78', 'Reg');
+        R(-3, 14.4, 3, 15, '#5df28a');
+        R(14, -15, 17, -13.8, '#18a04f', 'EXIT');
+      } else if (fl === 2) {
+        R(-20, -4, -14.5, 8, '#a8743f', '▼');
+        R(16.5, -6, 20, 6, '#8791a0', '▲');
+        R(-9, -15, 9, -9, '#8a2f55', 'PANGGUNG');
+        R(-7.8, -2, -1.7, 8.8, '#443c70');
+        R(1.7, -2, 7.8, 8.8, '#443c70');
+        R(3.9, -5.5, 8.5, -4.5, '#a03030');
+        R(11, 1.6, 14, 4.4, '#3a416b');
+      } else {
+        R(-10, -15, 10, 4, '#0b0e1e', '(void)');
+        R(16.5, -6, 20, 6, '#8791a0', '▼');
+        R(-7, 8.5, 7, 15, '#2f6f72', 'KONTROL');
+        R(-20, -15, -10, -4, '#6a3052', 'KADIV');
+      }
+      g.strokeStyle = '#cfd6ff'; g.lineWidth = 3; g.strokeRect(X(-20), Z(-15), 40 * S, 30 * S);
+    }
+    mapCache[kind] = cv;
+    return cv;
+  }
+
+  function drawMinimap() {
+    const G = KP.Story.G, { npcs, player } = KP.NPCs, { meteorRock, getWaterLevel } = KP.Effects;
+    const mm = $('minimap').getContext('2d');
+    const outdoors = Math.abs(player.pos.x) > 20.5 || Math.abs(player.pos.z) > 15.5;
+    const f = floorOf(player.pos.y + 0.3);
+
+    mm.clearRect(0, 0, 400, 312);
+    const kind = outdoors ? (G.horror ? 'oH' : 'o') : 'f' + f + (G.horror ? 'H' : '');
+    mm.drawImage(mapBg(kind), 0, 0);
+
+    let X, Z;
+    if (outdoors) {
+      const S = 2.35; X = x => 200 + x * S; Z = z => 132 + z * S;
 
       // Vehicles
       if (KP.Vehicles) {
@@ -351,7 +403,7 @@
       for (const mk of KP.World.medkits) {
         if (mk.pos.y > 1) continue;
         mm.fillStyle = '#5df28a';
-        mm.font = 'bold 14px sans-serif';
+        mm.font = 'bold 14px sans-serif'; mm.textAlign = 'center'; mm.textBaseline = 'middle';
         mm.fillText('+', X(mk.pos.x), Z(mk.pos.z));
       }
       // Outdoor Enemies
@@ -362,82 +414,81 @@
           mm.beginPath(); mm.arc(X(e.pos.x), Z(e.pos.z), 4, 0, 7); mm.fill();
         }
       }
-
-      mm.save();
-      mm.translate(X(player.pos.x), Z(player.pos.z));
-      mm.rotate(-player.yaw);
-      mm.fillStyle = '#ff4f81'; mm.strokeStyle = '#fff'; mm.lineWidth = 2;
-      mm.beginPath(); mm.moveTo(0, -10); mm.lineTo(7, 7); mm.lineTo(0, 2); mm.lineTo(-7, 7); mm.closePath(); mm.fill(); mm.stroke();
-      mm.restore();
-      return;
-    }
-
-    const S = 9.5, X = x => 200 + x * S, Z = z => 156 + z * S;
-    const R = (x1, z1, x2, z2, col, label) => {
-      mm.fillStyle = col;
-      mm.fillRect(X(x1), Z(z1), (x2 - x1) * S, (z2 - z1) * S);
-      if (label) {
-        mm.fillStyle = '#fff'; mm.font = 'bold 16px sans-serif'; mm.textAlign = 'center'; mm.textBaseline = 'middle';
-        mm.fillText(label, X((x1 + x2) / 2), Z((z1 + z2) / 2));
+      // Konten opsional kampus yang belum dikerjakan (item 3)
+      if (G.side) {
+        mm.fillStyle = '#ffd23f'; mm.font = 'bold 15px sans-serif'; mm.textAlign = 'center'; mm.textBaseline = 'middle';
+        const spots = [];
+        if (!G.side.snack && KP.World.SNACK_POS) spots.push(KP.World.SNACK_POS);
+        if (!G.side.photo && KP.World.PHOTO_POS) spots.push(KP.World.PHOTO_POS);
+        if (!G.side.gate && KP.World.GATE_POS) spots.push(KP.World.GATE_POS);
+        for (const p of spots) mm.fillText('?', X(p.x), Z(p.z));
       }
-    };
-    R(-20, -15, 20, 15, G.horror ? '#241024' : '#2b355f');
-    if (f === 1) {
-      R(-20, -4, -14.5, 8, '#a8743f', '▲');
-      R(10, -4, 19, 7, '#6b5330', 'Konsumsi');
-      R(-11, -13, 11, -10, '#365d78', 'Booth');
-      R(4.6, 10.3, 9.4, 11.7, '#365d78', 'Reg');
-      R(-3, 14.4, 3, 15, '#5df28a');
-      R(14, -15, 17, -13.8, '#18a04f', 'EXIT');
-      if (getWaterLevel() > 0.1) { mm.fillStyle = 'rgba(50,160,220,.3)'; mm.fillRect(X(-20), Z(-15), 40 * S, 30 * S); }
-    } else if (f === 2) {
-      R(-20, -4, -14.5, 8, '#a8743f', '▼');
-      R(16.5, -6, 20, 6, '#8791a0', '▲');
-      R(-9, -15, 9, -9, '#8a2f55', 'PANGGUNG');
-      R(-7.8, -2, -1.7, 8.8, '#443c70');
-      R(1.7, -2, 7.8, 8.8, '#443c70');
-      R(3.9, -5.5, 8.5, -4.5, '#a03030');
-      R(11, 1.6, 14, 4.4, G.step === 'evakuasi' ? '#d4a017' : '#3a416b');
+
     } else {
-      R(-10, -15, 10, 4, '#0b0e1e', '(void)');
-      R(16.5, -6, 20, 6, '#8791a0', '▼');
-      R(-7, 8.5, 7, 15, '#2f6f72', 'KONTROL');
-      R(-20, -15, -10, -4, '#6a3052', 'KADIV');
-      if (meteorRock.visible) R(11.7, -12.8, 14.3, -10.2, '#ff6a00', '🔥');
-      if (!G.doorOpen && G.horror) R(-1.2, 8.2, 1.2, 8.8, '#ff3333');
-    }
-    mm.strokeStyle = '#cfd6ff'; mm.lineWidth = 3; mm.strokeRect(X(-20), Z(-15), 40 * S, 30 * S);
-
-    for (const mk of KP.World.medkits) {
-      if (floorOf(mk.pos.y + 0.1) !== f) continue;
-      mm.fillStyle = '#5df28a';
-      mm.font = 'bold 18px sans-serif'; mm.textAlign = 'center'; mm.textBaseline = 'middle';
-      mm.fillText('+', X(mk.pos.x), Z(mk.pos.z));
-    }
-
-    for (const n of npcs) {
-      const p = n.ch.group.position;
-      if (n.hidden || floorOf(p.y + 0.1) !== f || n.kind === 'seated') continue;
-      mm.fillStyle = n.ch.ghost ? '#ff3355' : (n.id ? '#38e8ff' : '#9aa3c7');
-      mm.beginPath(); mm.arc(X(p.x), Z(p.z), n.id ? 4.5 : 3, 0, 7); mm.fill();
-    }
-
-    if (KP.Combat) {
-      for (const e of KP.Combat.enemies) {
-        if (!e.alive || !e.root.visible || floorOf(e.pos.y + 0.1) !== f) continue;
-        mm.fillStyle = '#ff4444';
-        mm.beginPath(); mm.arc(X(e.pos.x), Z(e.pos.z), 5, 0, 7); mm.fill();
+      const S = 9.5; X = x => 200 + x * S; Z = z => 156 + z * S;
+      if (f === 1 && getWaterLevel() > 0.1) { mm.fillStyle = 'rgba(50,160,220,.3)'; mm.fillRect(X(-20), Z(-15), 40 * S, 30 * S); }
+      if (f === 2 && G.step === 'evakuasi') { mm.fillStyle = '#d4a017'; mm.fillRect(X(11), Z(1.6), 3 * S, 2.8 * S); }
+      if (f === 3) {
+        if (meteorRock.visible) {
+          mm.fillStyle = '#ff6a00'; mm.fillRect(X(11.7), Z(-12.8), 2.6 * S, 2.6 * S);
+          mm.fillStyle = '#fff'; mm.font = 'bold 14px sans-serif'; mm.textAlign = 'center'; mm.textBaseline = 'middle';
+          mm.fillText('🔥', X(13), Z(-11.5));
+        }
+        if (!G.doorOpen && G.horror) { mm.fillStyle = '#ff3333'; mm.fillRect(X(-1.2), Z(8.2), 2.4 * S, 0.6 * S); }
       }
+
+      for (const mk of KP.World.medkits) {
+        if (floorOf(mk.pos.y + 0.1) !== f) continue;
+        mm.fillStyle = '#5df28a';
+        mm.font = 'bold 18px sans-serif'; mm.textAlign = 'center'; mm.textBaseline = 'middle';
+        mm.fillText('+', X(mk.pos.x), Z(mk.pos.z));
+      }
+
+      for (const n of npcs) {
+        const p = n.ch.group.position;
+        if (n.hidden || floorOf(p.y + 0.1) !== f || n.kind === 'seated') continue;
+        mm.fillStyle = n.ch.ghost ? '#ff3355' : (n.id ? '#38e8ff' : '#9aa3c7');
+        mm.beginPath(); mm.arc(X(p.x), Z(p.z), n.id ? 4.5 : 3, 0, 7); mm.fill();
+      }
+
+      if (KP.Combat) {
+        for (const e of KP.Combat.enemies) {
+          if (!e.alive || !e.root.visible || floorOf(e.pos.y + 0.1) !== f) continue;
+          mm.fillStyle = '#ff4444';
+          mm.beginPath(); mm.arc(X(e.pos.x), Z(e.pos.z), 5, 0, 7); mm.fill();
+        }
+      }
+    }
+
+    // Marker target quest + garis putus-putus + waypoint tangga (item 2)
+    const tp = targetPos();
+    if (tp) {
+      const nav = navPoint(tp.pos);
+      const mx = X(nav.pos.x), mz = Z(nav.pos.z);
+      mm.setLineDash([5, 5]);
+      mm.strokeStyle = 'rgba(255, 210, 63, 0.8)';
+      mm.lineWidth = 2;
+      mm.beginPath(); mm.moveTo(X(player.pos.x), Z(player.pos.z)); mm.lineTo(mx, mz); mm.stroke();
+      mm.setLineDash([]);
+      const pulse = 1 + Math.sin((G.t || 0) * 5) * 0.2;
+      mm.fillStyle = '#ffd23f';
+      mm.beginPath(); mm.arc(mx, mz, 6 * pulse, 0, 7); mm.fill();
+      mm.strokeStyle = '#201000'; mm.lineWidth = 2; mm.stroke();
+      mm.font = 'bold 12px sans-serif'; mm.textAlign = 'center'; mm.textBaseline = 'middle';
+      mm.fillStyle = '#fff';
+      mm.fillText('★ ' + tp.label, mx, mz - 15);
     }
 
     // Player cone + triangle
     mm.save();
     mm.translate(X(player.pos.x), Z(player.pos.z));
     mm.rotate(-player.yaw);
-    mm.fillStyle = 'rgba(255, 79, 129, 0.2)';
-    mm.beginPath(); mm.moveTo(0, 0); mm.arc(0, 0, 36, -Math.PI * 0.72, -Math.PI * 0.28); mm.closePath(); mm.fill();
-    mm.fillStyle = '#ff4f81'; mm.strokeStyle = '#fff'; mm.lineWidth = 2.5;
-    mm.beginPath(); mm.moveTo(0, -12); mm.lineTo(8, 8); mm.lineTo(0, 3); mm.lineTo(-8, 8); mm.closePath(); mm.fill(); mm.stroke();
+    if (!outdoors) {
+      mm.fillStyle = 'rgba(255, 79, 129, 0.2)';
+      mm.beginPath(); mm.moveTo(0, 0); mm.arc(0, 0, 36, -Math.PI * 0.72, -Math.PI * 0.28); mm.closePath(); mm.fill();
+    }
+    mm.fillStyle = '#ff4f81'; mm.strokeStyle = '#fff'; mm.lineWidth = 2;
+    mm.beginPath(); mm.moveTo(0, -10); mm.lineTo(7, 7); mm.lineTo(0, 2); mm.lineTo(-7, 7); mm.closePath(); mm.fill(); mm.stroke();
     mm.restore();
   }
 
@@ -462,6 +513,44 @@
     const muted = KP.Audio.isMuted();
     if ($('btnMute')) $('btnMute').textContent = muted ? '🔇 [M]' : '🔊 [M]';
     if ($('btnPauseMute')) $('btnPauseMute').textContent = muted ? '🔇 Suara: Mati' : '🔊 Suara: Nyala';
+  }
+
+  function toggleMute() {
+    const muted = KP.Audio.toggle();
+    syncMuteUI();
+    if (KP.Save) KP.Save.setSetting('muted', muted);
+    toast(muted ? '🔇 Suara dimatikan' : '🔊 Suara dinyalakan');
+    return muted;
+  }
+
+  function syncLowFxUI() {
+    const b = $('btnLowFx');
+    if (b) b.textContent = KP.Story.G.lowFx
+      ? '🌙 Mode Tenang: AKTIF (guncangan & kilat dikurangi)'
+      : '✨ Efek Penuh: ON (klik untuk Mode Tenang)';
+  }
+
+  /* Koleksi ending & rekor terbaik (item 6) */
+  function renderRecords() {
+    const S = KP.Save;
+    if (!S) return;
+    const d = S.data;
+    const icons = ['A', 'B', 'C', 'D'].map(id =>
+      d.endings.indexOf(id) >= 0 ? `<span class="rec rec-on">● ${id}</span>` : `<span class="rec rec-off">○ ${id}</span>`
+    ).join(' ');
+    const el1 = $('records');
+    if (el1) {
+      el1.innerHTML = d.endings.length
+        ? `<b>🏆 Koleksi ending:</b> ${icons}` +
+          (d.best ? `<br><b>📈 Rekor terbaik:</b> Ending ${d.best.ending} · Hype ${Math.round(d.best.hype)} · Sanity ${Math.round(d.best.sanity)} · selesai ${d.best.clock}` : '')
+        : '<b>🎬 Belum ada catatan</b> — selesaikan acaramu dan kumpulkan keempat ending!';
+      el1.classList.remove('hidden');
+    }
+    const el2 = $('eRecords');
+    if (el2) {
+      el2.innerHTML = `<b>Koleksi ending:</b> ${icons}` +
+        (d.best ? ` · <b>Rekor:</b> Ending ${d.best.ending} (Hype ${Math.round(d.best.hype)})` : '');
+    }
   }
 
   function togglePause(force) {
@@ -620,6 +709,7 @@
       $('cross').classList.toggle('hidden', !KP.NPCs.player.fps);
     } else {
       $('start').classList.remove('hidden');
+      renderRecords();
     }
   }
 
@@ -627,7 +717,7 @@
     const G = KP.Story.G, { PHASES, QUESTS, QUEST_ORDER } = KP.Story;
     const { player } = KP.NPCs, { floatBoxes } = KP.Effects;
 
-    $('flash').style.opacity = G.flash.toFixed(2);
+    $('flash').style.opacity = (G.flash * (G.lowFx ? 0.35 : 1)).toFixed(2);
     G.flash = Math.max(0, G.flash - dt * 1.8);
     if (G.bannerT > 0) {
       G.bannerT -= dt;
@@ -646,9 +736,15 @@
     const targetMarker = UI.targetMarker;
     const dropRing = UI.dropRing;
 
-    // No directional floating markers
-    targetMarker.visible = false;
-    floatBoxes.forEach(b => { b.mk.visible = false; });
+    // Marker target quest 3D + marker kardus target evakuasi (wayfinding, item 2)
+    const tp = targetPos();
+    if (tp && G.step !== 'evakuasi') {
+      targetMarker.visible = true;
+      targetMarker.position.set(tp.pos.x, tp.pos.y + 2.6, tp.pos.z);
+    } else {
+      targetMarker.visible = false;
+    }
+    floatBoxes.forEach(b => { b.mk.visible = b.goal && !b.taken && b.m.visible; });
     dropRing.visible = G.step === 'evakuasi';
     dropRing.scale.setScalar(1 + Math.sin(G.t * 5) * 0.08);
 
@@ -709,6 +805,12 @@
     if (G.step === 'evakuasi') desc += ` (Aman: ${G.delivered}/${G.need} · Dibawa: ${player.carrying})`;
     $('qDesc').textContent = desc;
 
+    // Petunjuk arah lintas lantai ke tangga yang benar (item 2)
+    const qNavEl = $('qNav');
+    const navHint = tp ? navPoint(tp.pos).hint : null;
+    qNavEl.textContent = navHint ? '🧭 ' + navHint : '';
+    qNavEl.classList.toggle('hidden', !navHint);
+
     const ids = QUEST_ORDER.filter(i => QUESTS[i].phase === G.phase);
     const cur = ids.indexOf(G.step);
     const html = ids.map((i, k) => {
@@ -737,6 +839,21 @@
     const { MAT } = KP.Textures;
     const { makeMarker } = KP.Effects;
 
+    // Terapkan settings tersimpan dari localStorage (item 6/7)
+    if (KP.Save) {
+      const set = KP.Save.data.settings;
+      const Gs = KP.Story.G;
+      if (typeof set.sens === 'number') {
+        Gs.sensitivity = set.sens;
+        $('sensRange').value = set.sens;
+        $('sensVal').textContent = set.sens.toFixed(1) + '×';
+      }
+      Gs.lowFx = !!set.lowFx;
+      if (set.muted) KP.Audio.toggle();
+    }
+    syncMuteUI();
+    syncLowFxUI();
+
     const targetMarker = makeMarker();
     const dropRing = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.09, 8, 36), new THREE.MeshBasicMaterial({ color: 0xffd23f }));
     dropRing.rotation.x = Math.PI / 2;
@@ -758,24 +875,34 @@
       KP.Audio.init(); KP.Audio.click();
       KP.Input.cycleCamMode();
     });
+
+    $('btnFocus').addEventListener('click', () => {
+      KP.Audio.init(); KP.Audio.click();
+      KP.Input.focusObjective();
+    });
     $('btnPause').addEventListener('click', () => {
       KP.Audio.init(); KP.Audio.click();
       togglePause();
     });
-    $('btnMute').addEventListener('click', () => {
-      KP.Audio.init();
-      const muted = KP.Audio.toggle();
-      syncMuteUI();
-      toast(muted ? '🔇 Suara dimatikan' : '🔊 Suara dinyalakan');
-    });
+    $('btnMute').addEventListener('click', () => { KP.Audio.init(); toggleMute(); });
 
     $('btnResume').addEventListener('click', () => { KP.Audio.click(); togglePause(false); });
-    $('btnPauseMute').addEventListener('click', () => {
-      const muted = KP.Audio.toggle();
-      syncMuteUI();
-      toast(muted ? '🔇 Suara dimatikan' : '🔊 Suara dinyalakan');
-    });
+    $('btnPauseMute').addEventListener('click', () => { KP.Audio.init(); toggleMute(); });
     $('btnPauseStudio').addEventListener('click', () => { KP.Audio.click(); openStudio('play'); });
+    $('btnLowFx').addEventListener('click', () => {
+      KP.Audio.click();
+      const G = KP.Story.G;
+      G.lowFx = !G.lowFx;
+      syncLowFxUI();
+      if (KP.Save) KP.Save.setSetting('lowFx', G.lowFx);
+    });
+    $('btnFull').addEventListener('click', () => {
+      KP.Audio.click();
+      try {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else document.documentElement.requestFullscreen();
+      } catch (err) { /* browser menolak fullscreen */ }
+    });
     $('btnPauseRestart').addEventListener('click', () => {
       KP.Audio.click();
       togglePause(false);
@@ -794,6 +921,7 @@
       const v = parseFloat(e.target.value) || 1.0;
       KP.Story.G.sensitivity = v;
       $('sensVal').textContent = v.toFixed(1) + '×';
+      if (KP.Save) KP.Save.setSetting('sens', v);
     });
 
     $('btnOpenStudio').addEventListener('click', () => {
@@ -813,7 +941,7 @@
       toast, banner, showStatDeltas,
       openDialog, finishTyping, updateDialog, chooseOption, closeDialog,
       drawMinimap, updateHUD,
-      syncCamModeUI, syncMuteUI, togglePause,
+      syncCamModeUI, syncMuteUI, togglePause, toggleMute, syncLowFxUI, renderRecords,
       openStudio, closeStudio
     });
   }

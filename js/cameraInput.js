@@ -60,9 +60,11 @@
       KP.UI.toast('🎯 Tidak ada target misi aktif saat ini.');
       return;
     }
-    const wp = KP.UI.navPoint(tp.pos).pos;
+    const nav = KP.UI.navPoint(tp.pos);
+    const wp = nav.pos;
     const dx = wp.x - player.pos.x;
     const dz = wp.z - player.pos.z;
+    if (nav.hint) KP.UI.toast('🧭 ' + tp.label + ' — ' + nav.hint);
     if (Math.hypot(dx, dz) < 0.4) return;
 
     // Camera looks along (-sin(yaw), -cos(yaw)); align toward (dx, dz)
@@ -272,15 +274,16 @@
       G.mode !== 'intro';
     player.ch.group.visible = baseVis && (G.invuln <= 0 || Math.floor(t * 16) % 2 === 0);
 
+    const fxK = G.lowFx ? 0.3 : 1;
     if (G.shake > 0.001) {
-      const s = G.shake * 0.3;
+      const s = G.shake * 0.3 * fxK;
       camera.position.x += rand(-s, s);
       camera.position.y += rand(-s, s) * 0.7;
       camera.position.z += rand(-s, s);
-      camera.rotation.z += rand(-s, s) * 0.06;
+      camera.rotation.z += rand(-s, s) * 0.06 * fxK;
       G.shake *= Math.pow(0.35, dt);
     } else if (G.mode === 'play' && G.sanity < 30 && !G.cine && !G.studio) {
-      camera.rotation.z += Math.sin(t * 1.7) * 0.025 * (1 - G.sanity / 30);
+      camera.rotation.z += Math.sin(t * 1.7) * 0.025 * (1 - G.sanity / 30) * fxK;
     }
   }
 
@@ -298,9 +301,7 @@
     window.addEventListener('keydown', e => {
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && G.mode === 'play') e.preventDefault();
       if (e.code === 'KeyM' && !e.repeat) {
-        const muted = KP.Audio.toggle();
-        KP.UI.syncMuteUI();
-        KP.UI.toast(muted ? '🔇 Suara dimatikan' : '🔊 Suara dinyalakan');
+        KP.UI.toggleMute();
         return;
       }
       if (G.studio) {
@@ -333,6 +334,7 @@
       if (e.repeat) return;
       if (e.code === 'KeyE') KP.Main.interact();
       if (e.code === 'Space' || e.code === 'KeyJ') KP.Combat.playerAttack();
+      if (e.code === 'KeyF') { KP.Audio.click(); KP.Input.focusObjective(); }
       if (e.code === 'KeyC') { KP.Audio.click(); cycleCamMode(); }
       if (e.code === 'KeyV') {
         KP.Audio.click();
@@ -407,6 +409,106 @@
 
     window.addEventListener('contextmenu', e => e.preventDefault());
     $('dialog').addEventListener('click', () => KP.UI.finishTyping());
+
+    /* ----- Touch: joystick virtual + drag look + tombol aksi (item 7) ----- */
+    const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
+    if (isTouch) {
+      const tu = $('touchUI');
+      if (tu) tu.classList.remove('hidden');
+      const stickBase = $('stickBase'), stickKnob = $('stickKnob');
+      let stickId = null, stickOX = 0, stickOY = 0;
+      let lookId = null, lookLX = 0, lookLY = 0;
+
+      const setStickKeys = (dx, dy) => {
+        const dz = 14;
+        G.keys.KeyW = dy < -dz;
+        G.keys.KeyS = dy > dz;
+        G.keys.KeyA = dx < -dz;
+        G.keys.KeyD = dx > dz;
+      };
+      const clearStick = () => {
+        G.keys.KeyW = G.keys.KeyS = G.keys.KeyA = G.keys.KeyD = false;
+        if (stickBase) { stickBase.classList.remove('show'); stickKnob.style.transform = ''; }
+      };
+
+      renderer.domElement.addEventListener('touchstart', e => {
+        if (G.studio) {
+          const t = e.changedTouches[0];
+          if (t) { lookId = t.identifier; lookLX = t.clientX; lookLY = t.clientY; }
+          e.preventDefault();
+          return;
+        }
+        for (const t of e.changedTouches) {
+          if (t.clientX < window.innerWidth * 0.45 && stickId === null) {
+            stickId = t.identifier; stickOX = t.clientX; stickOY = t.clientY;
+            if (stickBase) {
+              stickBase.style.left = t.clientX + 'px';
+              stickBase.style.top = t.clientY + 'px';
+              stickBase.classList.add('show');
+            }
+          } else if (lookId === null) {
+            lookId = t.identifier; lookLX = t.clientX; lookLY = t.clientY;
+          }
+        }
+        e.preventDefault();
+      }, { passive: false });
+
+      renderer.domElement.addEventListener('touchmove', e => {
+        if (G.studio) {
+          for (const t of e.changedTouches) {
+            if (t.identifier === lookId) {
+              KP.Modeler.Studio.yaw -= clamp(t.clientX - lookLX, -90, 90) * 0.008;
+              KP.Modeler.Studio.pitch = clamp(KP.Modeler.Studio.pitch + clamp(t.clientY - lookLY, -90, 90) * 0.006, -0.25, 0.75);
+              lookLX = t.clientX; lookLY = t.clientY;
+            }
+          }
+          e.preventDefault();
+          return;
+        }
+        for (const t of e.changedTouches) {
+          if (t.identifier === stickId) {
+            const dx = t.clientX - stickOX, dy = t.clientY - stickOY;
+            const len = Math.hypot(dx, dy) || 1;
+            const cl = Math.min(len, 52);
+            if (stickKnob) stickKnob.style.transform = `translate(${dx / len * cl}px, ${dy / len * cl}px)`;
+            setStickKeys(dx, dy);
+          } else if (t.identifier === lookId) {
+            if (G.mode === 'play' && !KP.UI.getDlg() && !G.cine && !G.paused) {
+              const sens = G.sensitivity || 1.0;
+              const { player } = KP.NPCs;
+              player.yaw -= clamp(t.clientX - lookLX, -120, 120) * 0.004 * sens;
+              player.pitch = clamp(
+                player.pitch + clamp(t.clientY - lookLY, -120, 120) * 0.0032 * sens,
+                player.fps ? -1.25 : -0.45,
+                player.fps ? 1.25 : 1.1
+              );
+            }
+            lookLX = t.clientX; lookLY = t.clientY;
+          }
+        }
+        e.preventDefault();
+      }, { passive: false });
+
+      const endTouch = e => {
+        for (const t of e.changedTouches) {
+          if (t.identifier === stickId) { stickId = null; clearStick(); }
+          else if (t.identifier === lookId) { lookId = null; }
+        }
+      };
+      renderer.domElement.addEventListener('touchend', endTouch);
+      renderer.domElement.addEventListener('touchcancel', endTouch);
+
+      const bindTouchBtn = (id, fn) => {
+        const el = $(id);
+        if (el) el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fn(); }, { passive: false });
+      };
+      bindTouchBtn('tbtnE', () => { if (KP.UI.getDlg()) KP.UI.finishTyping(); else KP.Main.interact(); });
+      bindTouchBtn('tbtnAtk', () => KP.Combat.playerAttack());
+      bindTouchBtn('tbtnCam', () => cycleCamMode());
+      bindTouchBtn('tbtnPause', () => KP.UI.togglePause());
+
+      window.addEventListener('blur', clearStick);
+    }
   }
 
   Object.assign(Input, {

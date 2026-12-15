@@ -366,7 +366,8 @@
     }
 
     v.root.rotation.y = v.yaw;
-    v.wheelSpin += (v.speed / 0.32) * dt;
+    const wheelR = v.wheels.length ? v.wheels[0].r : 0.32;
+    v.wheelSpin += (v.speed / wheelR) * dt;
     v.wheels.forEach(w => (w.mesh.rotation.x = v.wheelSpin));
     v.steerPivots.forEach(p => (p.rotation.y = v.steerAngle));
     v.body.rotation.z = lerp(v.body.rotation.z, -v.steerAngle * Math.min(1, Math.abs(v.speed) / 10) * 0.12, Math.min(1, dt * 8));
@@ -399,7 +400,8 @@
     for (const v of list) {
       if (v !== G.vehicle && Math.abs(v.speed) > 0.05) {
         v.speed *= Math.pow(0.1, dt);
-        v.wheelSpin += (v.speed / 0.32) * dt;
+        const wheelR = v.wheels.length ? v.wheels[0].r : 0.32;
+        v.wheelSpin += (v.speed / wheelR) * dt;
         v.wheels.forEach(w => (w.mesh.rotation.x = v.wheelSpin));
       }
       v.headLights.forEach(m => m.material.color.setHex(bright || v === G.vehicle ? 0xfff8cc : 0xc7c3a8));

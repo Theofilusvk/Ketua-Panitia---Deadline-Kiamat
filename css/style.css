@@ -100,28 +100,13 @@ canvas#game {
   font-weight: bold;
 }
 
-#nav {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+#qNav {
   margin-top: 8px;
   padding-top: 8px;
   border-top: 1px solid var(--line);
   font-size: 12px;
-}
-
-#arrow {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--yellow);
-  color: var(--ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
   font-weight: bold;
-  flex: none;
+  color: var(--yellow);
 }
 
 #vip {
@@ -655,6 +640,29 @@ kbd {
   opacity: 0.9;
 }
 
+/* Koleksi ending & rekor (item 6) */
+.records {
+  margin-top: 14px;
+  padding: 10px 16px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #d9def5;
+  max-width: 640px;
+  pointer-events: none;
+}
+
+.records b { color: var(--yellow); }
+
+.rec { font-weight: bold; margin: 0 2px; }
+.rec-on { color: var(--green); }
+.rec-off { color: #6b7396; }
+.rec-new { color: var(--pink); }
+
+#eRecords { margin-bottom: 14px; }
+
 .big {
   pointer-events: auto;
   background: linear-gradient(180deg, #ffe36e, #ffb800);
@@ -732,6 +740,15 @@ kbd {
 
 .pause-section {
   margin-bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.pause-section .pause-label {
+  flex-basis: 100%;
+  margin-bottom: 2px;
 }
 
 .pause-label {
@@ -956,7 +973,8 @@ kbd {
 
 @media (max-width: 900px), (max-height: 620px) {
   #quest { width: 240px; }
-  #quest ul, #keys { display: none; }
+  #quest ul { font-size: 10.5px; line-height: 1.35; }
+  #keys { display: none; }
   #stats { width: 188px; }
   #clock { top: auto; bottom: 14px; left: 14px; transform: none; min-width: 150px; }
   #hudActions { top: 14px; }
@@ -967,3 +985,60 @@ kbd {
   .studio-drawer { top: auto; max-height: 48vh; width: calc(100vw - 32px); }
   .studio-hint { display: none; }
 }
+
+/* Touch controls (mobile — item 7) */
+#touchUI {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+#stickBase {
+  position: fixed;
+  width: 120px;
+  height: 120px;
+  margin: -60px 0 0 -60px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  background: rgba(16, 20, 38, 0.4);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+#stickBase.show { opacity: 1; }
+
+#stickKnob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-radius: 50%;
+  background: rgba(255, 210, 63, 0.85);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+
+#touchBtns {
+  position: fixed;
+  right: 14px;
+  bottom: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.tbtn {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  background: rgba(16, 20, 38, 0.82);
+  color: #fff;
+  font: bold 17px 'Trebuchet MS', sans-serif;
+  cursor: pointer;
+}
+
+.tbtn:active { background: rgba(56, 232, 255, 0.3); border-color: var(--cyan); }

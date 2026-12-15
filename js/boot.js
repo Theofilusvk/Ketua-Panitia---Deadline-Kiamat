@@ -1,8 +1,14 @@
 import './vendor.js';
 import './utils.js';
+import './save.js';
 import './audio.js';
 import './textures.js';
 import './world.js';
+import './maps/building.js';
+import './maps/outdoor.js';
+import './maps/floor1.js';
+import './maps/floor2.js';
+import './maps/floor3.js';
 import './characterModeler.js';
 import './effects.js';
 import './story.js';

@@ -8,6 +8,15 @@
 
   function later(sec, fn) { KP.Story.G.timers.push({ t: sec, fn }); }
 
+  /* Jeda napas: pemulihan Sanity saat fase besar berhasil dilewati (item 4 —
+     menyeimbangkan jalur Profesional yang biaya Sanity-nya paling tinggi). */
+  function breathe(amount, label) {
+    const G = KP.Story.G;
+    G.sanity = clamp(G.sanity + amount, 0, 100);
+    KP.UI.showStatDeltas([[amount, 'Sanity']]);
+    KP.UI.toast('😮‍💨 ' + label + ' ▲ +' + amount + ' Sanity');
+  }
+
   function setStep(id) {
     const G = KP.Story.G, { QUESTS } = KP.Story;
     G.step = id;
@@ -45,6 +54,7 @@
   function startMeteor() {
     const G = KP.Story.G;
     setPhaseClock(2);
+    breathe(8, 'Pembukaan sukses — jeda napas sejenak.');
     G.led = null;
     G.audienceCheer = false;
     G.step = null;
@@ -52,6 +62,7 @@
     KP.Effects.meteor.visible = true;
     KP.Audio.meteor();
     KP.UI.banner('⚠ BENDA LANGIT TERDETEKSI', 'Itu bukan bagian dari rundown!', 3);
+    KP.Effects.drawLED(G.t);
   }
 
   function meteorImpact() {
@@ -103,11 +114,13 @@
     E.floatBoxes.forEach(b => { b.m.visible = true; b.taken = false; });
     key.regis.ch.mode = 'panic'; key.regis.ch.setExpr('panic');
     setStep('logistik');
+    KP.Effects.drawLED(G.t);
   }
 
   function startHorror() {
     const G = KP.Story.G, { key, npcs, player, placeNPC } = KP.NPCs, W = KP.World;
     if (G.mode !== 'play') return;
+    breathe(10, 'Logistik selamat — tarik napas sebelum gelap.');
     setPhaseClock(3);
     G.horror = true;
     G.flicker = 2.2;
@@ -123,7 +136,9 @@
     G.fireTarget = Math.min(G.fireTarget, 0.2);
     W.doorCollider.on = true;
     G.doorOpen = false;
-    if (Math.abs(player.pos.x) < 1.8 && Math.abs(player.pos.z - 8.5) < 0.7 && player.pos.y > 9) player.pos.z = 7.4;
+    // Anti soft-lock: pemain yang (masih) berada DI DALAM Ruang Kontrol ikut
+    // didorong keluar sebelum pintu mengunci — bukan hanya yang di ambang pintu.
+    if (player.pos.y > 9 && player.pos.z > 8.4 && Math.abs(player.pos.x) < 7.3) player.pos.z = 7.4;
 
     placeNPC(key.dodi, -13.6, 10, 3.2, 1.7); key.dodi.ch.setGhost(true); key.dodi.ch.mode = 'possessed';
     placeNPC(key.operator, 1.4, 10, 10.2, Math.PI); key.operator.ch.setExpr('panic'); key.operator.ch.mode = 'nervous';
@@ -144,11 +159,19 @@
     player.ch.playEmote('shock');
     KP.UI.banner('LISTRIK PADAM', 'Senter HP menyala otomatis… ada yang berbisik', 4.5);
     setStep('pintu');
+    KP.Effects.drawLED(G.t);
   }
 
   function startFinale() {
     const G = KP.Story.G, { key, npcs, player, placeNPC } = KP.NPCs;
     setPhaseClock(4);
+    breathe(15, 'Listrik pulang! Semangat panitia pulih.');
+    // Kondisi Panggung ikut menentukan semangat penonton di penutupan (item 4)
+    const stageMod = Math.round((G.stage - 50) * 0.12);
+    if (stageMod) {
+      G.hype = clamp(G.hype + stageMod, 0, 100);
+      KP.UI.showStatDeltas([[stageMod, 'Hype']]);
+    }
     G.horror = false;
     G.finale = true;
     KP.Effects.setWaterTarget(0.28);
@@ -179,6 +202,7 @@
     player.ch.playEmote('cheer');
     KP.UI.banner('LISTRIK PULIH!', 'Kembali ke panggung Lantai 2 untuk penutupan', 4);
     setStep('pidato');
+    KP.Effects.drawLED(G.t);
   }
 
   function decideEnding() {
@@ -208,12 +232,20 @@
     $('eTitle').style.color = E.color;
     let extra = '';
     if (G.vipLeft && id !== 'D') extra = ' (Catatan: Rektor sempat kabur saat gelap, dan hanya menonton akhir acara lewat siaran ulang.)';
+    else if (id === 'C' && G.stage < 35) extra = ' (Catatan: Panggung yang nyaris rubuh membuat penonton lebih mengingat lampu yang mati daripada lagunya.)';
+    else if (id === 'C' && G.tags.nekat >= 4) extra = ' (Catatan: Kaum netter ternyata lebih mengagumi video "nekat"-mu daripada rundown aslinya.)';
     $('eText').textContent = E.text + extra;
     $('eStats').innerHTML =
       [['Sanity', G.sanity], ['Hype', G.hype], ['Panggung', G.stage]]
         .map(s => `<div class="panel"><b>${Math.round(s[1])}</b>${s[0]}</div>`).join('') +
       `<div class="panel"><b>${fmtTime(G.clock)}</b>Jam berakhir</div>`;
     $('eLog').innerHTML = G.log.length ? '<b>Jejak keputusanmu:</b><br>' + G.log.join(' • ') : 'Kamu pergi sebelum sempat memutuskan apa pun.';
+    // Koleksi ending & rekor terbaik tersimpan di localStorage (item 6)
+    const newEnding = KP.Save.unlockEnding(id);
+    const newRecord = KP.Save.recordRun({ ending: id, hype: Math.round(G.hype), sanity: Math.round(G.sanity), stage: Math.round(G.stage), clock: fmtTime(G.clock) });
+    KP.UI.renderRecords();
+    if (newEnding) $('eRecords').insertAdjacentHTML('beforeend', ' <b class="rec-new">🎉 Ending baru terbuka!</b>');
+    if (newRecord) $('eRecords').insertAdjacentHTML('beforeend', ' <b class="rec-new">📈 Rekor baru!</b>');
     $('ending').classList.remove('hidden');
     $('ending').scrollTop = 0;
     anim({ targets: $('ending').querySelectorAll('#eTag, #eIcon, #eTitle, #eText, #eStats, #eLog, #btnAgain'), opacity: [0, 1], translateY: [18, 0], delay: window.anime ? window.anime.stagger(70) : 0, duration: 480, easing: 'easeOutCubic' });
@@ -221,13 +253,13 @@
     KP.Effects.rain.visible = id === 'C' || id === 'D';
     if (id === 'A') { KP.Effects.setConfTime(9999); KP.Audio.music('finale'); KP.Audio.fanfare(); }
     else if (id === 'B') { G.horror = true; G.flicker = 0; KP.Effects.setConfTime(0); KP.Audio.music('horror'); KP.Audio.scare(); KP.NPCs.player.ch.setGhost(true); }
-    else if (id === 'C') { KP.Effects.setConfTime(9999); KP.Audio.music('happy'); }
+    else if (id === 'C') { KP.Effects.setConfTime(G.stage >= 45 && G.hype >= 55 ? 9999 : 12); KP.Audio.music('happy'); }
     else { KP.Audio.music('off'); KP.Audio.bad(); }
   }
 
   function completeStep(id) {
     const G = KP.Story.G, { STORY } = KP.Story, { key } = KP.NPCs;
-    bumpClock(25);
+    if (id !== 'rektor') bumpClock(25); // Rektor = interaksi opsional, tidak memakan waktu quest (item 11)
     const npc = key[STORY[id] ? STORY[id].who : 'mc'];
     if (npc && !npc.ch.ghost && G.phase === 1) npc.ch.setExpr('happy');
     switch (id) {
@@ -367,7 +399,7 @@
   }
 
   function interactables() {
-    const G = KP.Story.G, { QUESTS } = KP.Story, { npcs, player } = KP.NPCs;
+    const G = KP.Story.G, { QUESTS, STORY } = KP.Story, { npcs, player } = KP.NPCs;
     const { DOOR_POS, PODIUM_POS, DROP_POS, EXIT_POS, dispensers, medkits } = KP.World;
     const { floatBoxes } = KP.Effects, { droppedBoxes } = KP.UI;
     const list = [], q = G.step && QUESTS[G.step];
@@ -505,6 +537,48 @@
         ]
       })
     });
+
+    /* ----- Konten opsional kampus (item 3): food truck, air mancur, gerbang ----- */
+    const side = G.side;
+    if (side) {
+      if (!side.snack && KP.World.SNACK_POS) {
+        list.push({
+          pos: KP.World.SNACK_POS, r: 2.6, pri: 3, label: '🌮 Bantu katering cadangan di food truck',
+          use: () => KP.UI.openDialog(Object.assign({}, STORY.truck, {
+            onDone: () => { side.snack = true; KP.UI.toast('✅ Misi kampus selesai! Jurumasak katering cadangan berterima kasih.'); }
+          }))
+        });
+      }
+      if (!side.photo && KP.World.PHOTO_POS) {
+        list.push({
+          pos: KP.World.PHOTO_POS, r: 2.6, pri: 3, label: '📸 Foto kenangan di air mancur',
+          use: () => {
+            side.photo = true;
+            G.sanity = clamp(G.sanity + 8, 0, 100);
+            player.ch.playEmote('cheer');
+            KP.Audio.good();
+            KP.UI.showStatDeltas([[8, 'Sanity']]);
+            KP.UI.toast('📸 Foto kenangan tersimpan! ▲ +8 Sanity — air mancur menenangkan.');
+            G.log.push('Foto kenangan di taman kampus');
+          }
+        });
+      }
+      if (!side.gate && KP.World.GATE_POS) {
+        if (G.outdoorWins >= 2) {
+          list.push({
+            pos: KP.World.GATE_POS, r: 3.0, pri: 3, label: '🚩 Tanda tangan buku tamu gerbang',
+            use: () => KP.UI.openDialog(Object.assign({}, STORY.gate, {
+              onDone: () => { side.gate = true; KP.UI.toast('✅ Gerbang resmi aman di buku tamu!'); }
+            }))
+          });
+        } else {
+          list.push({
+            pos: KP.World.GATE_POS, r: 3.0, pri: 4, label: `🚩 Gerbang ricik — usir ${2 - G.outdoorWins} pengganggu lagi!`,
+            use: () => { KP.UI.toast(`🚩 Masih ada ${2 - G.outdoorWins} pengganggu di area kampus. Kalahkan dulu!`); KP.Audio.bad(); }
+          });
+        }
+      }
+    }
     return list;
   }
 
@@ -575,7 +649,7 @@
     }
   }
 
-  let dark = 0, ledAcc = 0;
+  let dark = 0, ledAcc = 0, shadowFloorKey = '';
   const _dir = V3(0, 0, 0);
   let ENV_COLORS = null;
 
@@ -678,8 +752,13 @@
       KP.Audio.rain(storm ? (inBuilding && f === 1 ? 0.28 : 0.18) : (G.weather === 'cloud' ? 0.03 : 0));
       KP.Audio.water(inBuilding && E.getWaterLevel() > 0.1 ? (f === 1 ? 0.35 : 0.05) : 0);
     }
-    for (const m of W.staticMeshes) {
-      m.castShadow = m.userData.cast && (G.mode !== 'play' || m.userData.floor === f || m.userData.floor === 0);
+    // Update castShadow hanya saat lantai/mode berubah (item 10 — hemat tiap frame)
+    const shadowKey = f + '|' + G.mode;
+    if (shadowKey !== shadowFloorKey) {
+      shadowFloorKey = shadowKey;
+      for (const m of W.staticMeshes) {
+        m.castShadow = m.userData.cast && (G.mode !== 'play' || m.userData.floor === f || m.userData.floor === 0);
+      }
     }
   }
 
@@ -714,7 +793,8 @@
     if (!dlg && !G.cine) {
       if (G.clock < PHASES[G.phase].cap) G.clock = Math.min(PHASES[G.phase].cap, G.clock + dt * 0.45);
       if (G.horror && G.step) {
-        G.sanity = Math.max(0, G.sanity - dt * 0.055);
+        // Panggung yang rusak membuat pikiran lebih cepat penat (item 4)
+        G.sanity = Math.max(0, G.sanity - dt * (0.055 + (1 - G.stage / 100) * 0.05));
         const c = key.dodi.ch;
         if (c.ghost && c.group.position.distanceTo(player.pos) < 5) {
           G.sanity = Math.max(0, G.sanity - dt * 0.35);
@@ -747,7 +827,8 @@
       paused: false, coffeeBuff: 0, vehicle: null, invuln: 0,
       horror: false, finale: false, flicker: 0, weather: 'sunny', led: null, shake: 0, flash: 0, bannerT: 0, audiencePanic: false, audienceCheer: false,
       doorOpen: true, doorsOpen: false, hasKey: false, need: 3, delivered: 0, vip: 180, vipLeft: false, vipLeaving: false, rektorUsed: false, fireTarget: 0, whisper: 0,
-      crisisUsed: false, ending: null, log: [], tags: { pro: 0, ngeles: 0, nekat: 0 }
+      crisisUsed: false, ending: null, log: [], tags: { pro: 0, ngeles: 0, nekat: 0 },
+      revives: 0, outdoorWins: 0, side: { snack: false, photo: false, gate: false }
     });
     G.t = G.t || 0;
     if (KP.UI.getDlg()) KP.UI.closeDialog();
@@ -805,6 +886,11 @@
     if (document.activeElement) document.activeElement.blur();
     setStep('konsumsi');
     KP.UI.banner('08.00 — CAMPUS GRAND FEST', 'Kamu Ketua Panitianya. Semoga beruntung.', 3.5);
+    // Tutorial bertahap Fase 1 (item 8)
+    later(5, () => KP.UI.toast('☕ Dispenser (galon biru) memulihkan HP/Sanity + buff serangan toa 15 detik!'));
+    later(11, () => KP.UI.toast('🩹 Pos P3K (ring hijau) memulihkan HP. Serang toa: klik kiri / Space / J!'));
+    later(17, () => KP.UI.toast('🌳 Ada konten opsional di luar: food truck, air mancur, dan gerbang kampus!'));
+    later(23, () => KP.UI.toast('🏆 Sanity, Hype & Panggung menentukan 1 dari 4 ending. Tersesat? Tekan F!'));
   }
 
   let fpsAcc = 0, fpsN = 0, quality = 2;
@@ -861,6 +947,7 @@
     $('btnAgain').addEventListener('click', () => { resetGame(); beginPlay(); });
 
     resetGame();
+    KP.UI.renderRecords();
     $('loading').classList.add('hidden');
     $('start').classList.remove('hidden');
     anim({

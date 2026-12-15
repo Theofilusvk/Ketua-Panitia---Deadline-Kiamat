@@ -15,7 +15,7 @@
 
   function canvasTex(c, repeat) {
     const t = new THREE.CanvasTexture(c);
-    t.anisotropy = 4;
+    t.anisotropy = 8;
     if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     return t;
   }

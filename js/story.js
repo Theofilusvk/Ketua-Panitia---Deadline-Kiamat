@@ -125,6 +125,26 @@
         C_('nekat', 'Sodorkan dua nasi kotak dan sembunyikan sepatunya.', -9, 9, 0, 'Beliau tidak bisa pulang tanpa sepatu, dan ayam bakarnya ternyata enak. Strategi brilian sekaligus melanggar etika.', 'Rektor: sepatunya disandera', () => { G.vip += 130; })
       ]
     },
+    truck: {
+      who: 'konsumsi',
+      speaker: { name: 'Juru Masak Katering Cadangan', role: 'Food Truck Taman Kampus' },
+      text: 'Masbro — ini katering CADANGAN. Nasinya aman di dalam, bumbunya kacau, dan 400 porsi nunggu tapi kompor cuma satu plus angin taman kencang sekali. Tolong dong, Ketua! Waktu luangmu yang paling berharga.',
+      choices: [
+        C_('pro', 'Susun line servis: bumbu kupegang, nasi kotak adaptasi SOP.', -3, 8, 0, 'Dua puluh menit kemudian 400 porsi tersegel rapi. Juru masak memanggilmu "bos" untuk pertama kalinya.', 'Side quest kampus: line servis katering cadangan'),
+        C_('ngeles', 'Titip 50 porsi ke penjaga taman, sisanya jadi "menu misteri".', 3, 4, 0, 'Menu misteri laris manis. Tidak ada yang bertanya isinya — semua bertanya kapan lagi ada.', 'Side quest kampus: menu misterius taman'),
+        C_('nekat', 'Bakar semua bumbu sekaligus — FIRE SHOW TERAK!', -6, 11, 0, 'Api unggun bumbu! Asapnya terlihat dari gerbang. Petugas keamanan kampus cuma menonton terkagum-kagum.', 'Side quest kampus: fire show bumbu')
+      ]
+    },
+    gate: {
+      who: 'satpam',
+      speaker: { name: 'Buku Tamu Gerbang', role: 'Laporan Keamanan Area Fest' },
+      text: 'Di bawah gerbang ada buku tamu yang setengah terisi. Catatan terakhir bertinta: "Gerbang ricik kalau preman sekitar kampus belum diusir — dua saja, lalu tanda tangan di sini." — Pak Darto.',
+      choices: [
+        C_('pro', 'Tanda tangan resmi dengan stempel panitia.', -2, 8, 4, 'Stempel "PANITIA — SAH" membubuhkan harga diri gerbang. Pengganggu resmi dianggap dibubarkan.', 'Side quest kampus: gerbang tertangani prosedural'),
+        C_('ngeles', 'Tulis: "AMAN — oleh angin."', 3, 4, 0, 'Angin setuju. Pak Darto yang membaca diam-diam mengangguk penuh hormat.', 'Side quest kampus: gerbang aman versi angin'),
+        C_('nekat', 'Tanda tangan sambil berteriak "GERBANG INI MILIK KITA!"', -5, 11, 3, 'Merpati gerbang terbang semua. Mahasiswa foto-foto. Gerbang jadi ikon festival tahunan.', 'Side quest kampus: gerbang jadi ikon')
+      ]
+    },
     speech1: {
       who: 'mc', expr: 'happy', speaker: { name: 'Podium Penutupan', role: 'Semua mata tertuju padamu' },
       text: 'Lampu sorot mengarah kepadamu. Panggung miring, lantai masih basah, plafon berasap, dan dari balkon ada sosok yang bertepuk tangan terlalu pelan. Mikrofon menyala. Kalimat pembukamu?',
